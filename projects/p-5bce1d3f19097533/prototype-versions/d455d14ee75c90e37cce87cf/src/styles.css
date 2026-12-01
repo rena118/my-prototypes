@@ -15610,28 +15610,6 @@ button.secondary.danger-text:hover {
   line-height: 1.65;
 }
 
-.ai-entry-bubbles {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.ai-entry-bubble {
-  padding: 4px 9px;
-  color: #4b586d;
-  font-size: 11.5px;
-  background: rgba(255, 255, 255, .78);
-  border: 1px dashed #c9d6f2;
-  border-radius: 10px;
-}
-
-.ai-entry-bubble:hover {
-  color: var(--blue);
-  border-color: #9db9f0;
-  background: #fff;
-}
-
 .ai-entry-card .ai-entry-button {
   position: relative;
   width: 100%;
@@ -15686,38 +15664,10 @@ button.secondary.danger-text:hover {
   border-radius: 4px;
 }
 
-.ai-applied-notice .ai-undo-button {
-  margin-left: 0;
-  height: 24px;
-  padding: 0 8px;
-  color: #1c6b47;
-  font-size: 12px;
-  background: #fff;
-  border: 1px solid #a9dcc3;
-}
-
-.ai-applied-notice .ai-continue-button {
-  margin-left: auto;
-  height: 24px;
-  padding: 0 8px;
-  gap: 4px;
-  color: var(--blue);
-  font-size: 12px;
-  background: #fff;
-  border: 1px solid #c7d8ff;
-}
-
-.ai-applied-notice .ai-continue-button:hover {
-  background: #f0f5ff;
-}
-
-.ai-applied-notice .ai-undo-button:hover {
-  background: #e8f7ef;
-}
-
 .ai-applied-notice .ai-notice-close {
   width: 20px;
   height: 20px;
+  margin-left: auto;
   color: #5d8a73;
   background: transparent;
   border: 0;
@@ -15869,33 +15819,175 @@ button.secondary.danger-text:hover {
   box-shadow: 0 0 0 2px rgba(43, 102, 255, .1);
 }
 
-/* 语音输入：仅静态入口示意 */
-.ai-voice-row {
+/* 语音输入：作为描述框的内嵌工具，不单独占一行 */
+/* 描述框标题行：左侧标签，右侧紧凑的照片识别入口 */
+.ai-idea-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 12px;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
-.ai-voice-button {
-  height: 28px;
+.ai-idea-head .ai-drawer-label {
+  margin-bottom: 0;
+}
+
+.ai-photo-trigger {
+  flex: none;
+  height: 26px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   padding: 0 10px;
-  color: var(--blue);
-  font-size: 12.5px;
-  background: #eef3ff;
-  border: 1px solid #cddcff;
+  color: #5b6bff;
+  font-size: 12px;
+  font-weight: 500;
+  background: linear-gradient(135deg, #eef3ff, #f5f0ff);
+  border: 1px solid #d5dcff;
+  border-radius: 13px;
+  transition: all .15s ease;
+}
+
+.ai-photo-trigger:hover {
+  border-color: #a9bcff;
+  box-shadow: 0 2px 8px rgba(91, 140, 255, .18);
+}
+
+.ai-photo-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 3px 2px 2px;
+  background: #f5f8fd;
+  border: 1px solid #e3e9f2;
   border-radius: 14px;
 }
 
-.ai-voice-button:hover {
-  background: #e3ecff;
+.ai-photo-chip-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 
-.ai-voice-hint {
-  color: #a2abb9;
+.ai-photo-chip-main img {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.ai-photo-chip-main span {
+  max-width: 96px;
+  overflow: hidden;
+  color: #3f4d62;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-photo-chip-remove {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  color: #98a3b3;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  transition: all .15s ease;
+}
+
+.ai-photo-chip-remove:hover {
+  color: #e05a5a;
+  background: #fdeaea;
+}
+
+.ai-photo-chip.is-scanning .ai-photo-chip-main img {
+  animation: ai-photo-pulse 1.2s ease-in-out infinite;
+}
+
+.ai-photo-chip.is-scanning .ai-photo-chip-main span {
+  color: var(--blue);
+}
+
+.ai-idea-input {
+  position: relative;
+}
+
+.ai-idea-input textarea {
+  padding-right: 46px;
+}
+
+.ai-mic-button {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: #7c8798;
+  background: #f5f8fd;
+  border: 1px solid #e3e9f2;
+  border-radius: 8px;
+  transform: translateY(-50%);
+  transition: all .15s ease;
+}
+
+.ai-mic-button:hover {
+  color: var(--blue);
+  background: #eef3ff;
+  border-color: #cddcff;
+}
+
+/* 图片识别起稿：上传活动照片后自动识别并回填 */
+.ai-photo-input {
+  display: none;
+}
+
+@keyframes ai-photo-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+
+.ai-photo-source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px;
+  background: #f8fafd;
+  border: 1px solid #e8eef7;
+  border-radius: 8px;
+}
+
+.ai-photo-source img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.ai-photo-source div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-photo-source strong {
+  color: #1f2a3d;
+  font-size: 12.5px;
+}
+
+.ai-photo-source span {
+  color: #8894a7;
   font-size: 11.5px;
 }
 
@@ -16048,17 +16140,89 @@ button.secondary.danger-text:hover {
   line-height: 1.5;
 }
 
-.ai-question-index {
+.ai-idea-refresh {
   flex: none;
-  width: 18px;
-  height: 18px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  color: #5b6779;
+  font-size: 12px;
+  background: #f7f9fc;
+  border: 1px solid #e3e9f2;
+  border-radius: 13px;
+  transition: all .15s ease;
+}
+
+.ai-idea-refresh:hover {
+  color: var(--blue);
+  background: #fff;
+  border-color: #bcd0ff;
+}
+
+/* 三问：大序号标识进度，问题之间用分隔线，不使用卡片 */
+.ai-q-item {
+  scroll-margin-top: 12px;
+}
+
+.ai-q-item + .ai-q-item {
+  margin-top: 2px;
+  border-top: 1px solid #eef2f8;
+}
+
+.ai-q-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.ai-q-head-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+
+.ai-q-head .ai-question-title {
+  margin-bottom: 0;
+  color: #6b7889;
+  font-weight: 500;
+}
+
+.ai-q-index {
+  flex: none;
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
-  color: #2b66ff;
-  font-size: 11px;
+  color: #8b97a9;
+  font-size: 13px;
   font-weight: 600;
-  background: #eaf1ff;
+  background: #eef2f8;
   border-radius: 50%;
+  transition: all .15s ease;
+}
+
+.ai-q-index.is-done {
+  color: var(--blue);
+  background: #e8f0ff;
+}
+
+.ai-q-body {
+  padding: 0 0 12px 36px;
+}
+
+.ai-q-hint {
+  margin: 10px 0 0;
+  color: #a2abb9;
+  font-size: 11.5px;
 }
 
 .ai-question-options {
@@ -16385,107 +16549,6 @@ button.secondary.danger-text:hover {
   margin: 14px 0 0;
   color: #98a3b3;
   font-size: 12px;
-}
-
-/* 生成后的对话式补充 */
-.ai-refine {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px dashed #e3e9f2;
-}
-
-.ai-refine-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-  color: #3d4a5e;
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.ai-refine-head svg {
-  color: var(--blue);
-}
-
-.ai-refine-log {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.ai-refine-msg {
-  max-width: 88%;
-  padding: 7px 10px;
-  font-size: 12px;
-  line-height: 1.6;
-  border-radius: 8px;
-}
-
-.ai-refine-msg.is-user {
-  align-self: flex-end;
-  color: #fff;
-  background: var(--blue);
-  border-bottom-right-radius: 2px;
-}
-
-.ai-refine-msg.is-ai {
-  align-self: flex-start;
-  color: #3d4a5e;
-  background: #f5f8fd;
-  border-bottom-left-radius: 2px;
-}
-
-.ai-refine-input {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ai-refine-input input {
-  flex: 1;
-  min-width: 0;
-  height: 34px;
-  padding: 0 12px;
-  color: #262626;
-  font-size: 12.5px;
-  background: #fff;
-  border: 1px solid #d9d9d9;
-  border-radius: 17px;
-}
-
-.ai-refine-input input:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px rgba(43, 102, 255, .1);
-}
-
-.ai-refine-send {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  color: #fff;
-  background: var(--blue);
-  border: 0;
-  border-radius: 50%;
-}
-
-.ai-refine-send:hover {
-  background: var(--blue-hover);
-}
-
-.ai-refine-send:disabled {
-  background: #c9d6ef;
-  cursor: not-allowed;
-}
-
-.ai-refine-hint {
-  margin: 8px 0 0;
-  color: #a2abb9;
-  font-size: 11.5px;
 }
 
 .ai-drawer-foot {

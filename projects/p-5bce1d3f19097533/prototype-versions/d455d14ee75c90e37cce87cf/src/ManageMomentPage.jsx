@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
-  ArrowLeft, Camera, CaretRight, ChatCircleDots, Heart, Plus,
-  Star, Trash, Users,
+  ArrowLeft, Camera, CaretRight, ChatCircleDots, Heart,
+  Star, Trash, UploadSimple,
 } from "@phosphor-icons/react";
 
 /* ==================== 数据：社长端活动瞬间（移植学生端原型 MANAGE_MOMENTS） ==================== */
@@ -70,10 +70,6 @@ export function momentTimeText(value) {
   const short = raw.match(/^(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})/);
   if (short) return `${pad2(short[1])}-${pad2(short[2])} ${pad2(short[3])}:${short[4]}`;
   return raw;
-}
-
-function Avatar({ name, size = 30 }) {
-  return <i className="mg-avatar" style={{ background: avatarColor(name), width: size, height: size }}>{String(name || "").charAt(0)}</i>;
 }
 
 // 只保留「社长」标签，骨干 / 成员等成员身份不再展示
@@ -180,8 +176,11 @@ function MomentViewer({ list, startIndex, onClose, onLike, onComment, authorExtr
 export function ManageMomentPage({ activity, club, onBack, onNotify }) {
   const [moments, setMoments] = useState(() => manageMomentsOf(activity).map((item) => ({ ...item, commentList: [...(item.commentList || [])] })));
   const [tab, setTab] = useState("all");
-  const [picks, setPicks] = useState([]);
-  const [caption, setCaption] = useState("");
+  const [showComposer, setShowComposer] = useState(false);
+  const [text, setText] = useState("");
+  const [selectedPhotos, setSelectedPhotos] = useState([]);
+  const [selectedVideo, setSelectedVideo] = useState(null);
+  const mediaInputRef = useRef(null);
   const [sideCollapsed, setSideCollapsed] = useState(false);
   const [viewer, setViewer] = useState(null); // { list, startIndex }
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -191,6 +190,25 @@ export function ManageMomentPage({ activity, club, onBack, onNotify }) {
   const memberCount = () => new Set(moments.map((item) => item.author)).size;
 
   const shown = tab === "mine" ? moments.filter(isMine) : tab === "featured" ? moments.filter((item) => item.featured) : moments;
+  const composerHasMedia = Boolean(selectedVideo) || selectedPhotos.length > 0;
+  const composerTip = selectedVideo
+    ? "视频单独成一条，不能再加照片"
+    : selectedPhotos.length >= 3 ? "已选满 3 张照片" : selectedPhotos.length ? `还能再加 ${3 - selectedPhotos.length} 张照片` : "";
+
+  const closeComposer = () => { setShowComposer(false); setSelectedPhotos([]); setSelectedVideo(null); setText(""); };
+  const uploadMedia = (event) => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    const video = files.find((file) => file.type.startsWith("video/"));
+    if (video) {
+      setSelectedVideo(URL.createObjectURL(video));
+      setSelectedPhotos([]);
+    } else {
+      setSelectedPhotos(files.filter((file) => file.type.startsWith("image/")).slice(0, 3).map((file) => URL.createObjectURL(file)));
+      setSelectedVideo(null);
+    }
+    event.target.value = "";
+  };
 
   const toggleLike = (id) => setMoments((previous) => previous.map((item) => item.id === id ? { ...item, liked: !item.liked, likes: item.likes + (item.liked ? -1 : 1) } : item));
   const toggleFeature = (id) => {
@@ -209,13 +227,17 @@ export function ManageMomentPage({ activity, club, onBack, onNotify }) {
     const startIndex = Math.max(0, list.findIndex((item) => item.id === moment.id));
     setViewer({ list, startIndex });
   };
-  const publish = () => {
-    if (!picks.length && !caption.trim()) return;
-    setMoments((previous) => [{
+  const publish = (event) => {
+    event.preventDefault();
+    if (!composerHasMedia) return;
+    setMoments((previous) => [selectedVideo ? {
+      id: `mg-${Date.now()}`, type: "video", author: CAPTAIN.name, role: CAPTAIN.role, className: CAPTAIN.className, mine: true, time: momentNowTime(),
+      caption: text.trim(), photos: [], videoSrc: selectedVideo, cover: "assets/moment-team-1.jpg", likes: 0, liked: false, featured: false, commentList: [],
+    } : {
       id: `mg-${Date.now()}`, author: CAPTAIN.name, role: CAPTAIN.role, className: CAPTAIN.className, mine: true, time: momentNowTime(),
-      caption: caption.trim(), photos: picks, likes: 0, liked: false, featured: false, commentList: [],
+      caption: text.trim(), photos: selectedPhotos, likes: 0, liked: false, featured: false, commentList: [],
     }, ...previous]);
-    setPicks([]); setCaption("");
+    closeComposer();
     onNotify?.("分享已发布，同步到社团详情页「活动瞬间」。");
   };
   const confirmDelete = () => {
@@ -226,10 +248,10 @@ export function ManageMomentPage({ activity, club, onBack, onNotify }) {
   };
 
   const emptyCopy = tab === "mine"
-    ? { title: "你还没有分享过这场活动", text: "在上方的发布区写一句感想，或选几张现场照片，就会出现在这里。" }
+    ? { title: "你还没有分享过这场活动", text: "点右上角「分享这一刻」，写一句感想或选几张现场照片，就会出现在这里。" }
     : tab === "featured"
-      ? { title: "还没有设为精选的分享", text: "点卡片右上角的「设为精选」，好的素材就会集中在这里。" }
-      : { title: "还没有人分享这场活动的瞬间", text: "把现场照片传上来，这场活动就有了第一份记忆。" };
+      ? { title: "还没有精选分享", text: "在「全部分享」里点卡片右上角「设为精选」，就会归到这里。" }
+      : { title: "还没有人分享这场活动的瞬间", text: "点右上角「分享这一刻」，这场活动就有了第一份记忆。" };
 
   return (
     <div className="manage-moment-page">
@@ -242,6 +264,7 @@ export function ManageMomentPage({ activity, club, onBack, onNotify }) {
             <span className={`clean-status-pill ${activity.status || "upcoming"}`}><i className="status-dot" />{activity.statusLabel || activity.status || "待开展"}</span>
           </div>
         </div>
+        <button type="button" className="fd-member-moment-share mg-share-btn" onClick={() => setShowComposer(true)}><Camera size={14} />分享这一刻</button>
       </section>
       <div className={`mg-layout${sideCollapsed ? " is-side-hidden" : ""}`}>
         <aside className="mg-side">
@@ -271,58 +294,9 @@ export function ManageMomentPage({ activity, club, onBack, onNotify }) {
           <button type="button" className="mg-side-reopen" onClick={() => setSideCollapsed(false)} aria-expanded="false" title="展开活动信息"><CaretRight size={13} /><span>展开信息</span></button>
         </aside>
         <div className="mg-main">
-          <div className="mg-composer">
-            <div className="mg-composer-head">
-              <Avatar name={CAPTAIN.name} />
-              <div className="mg-composer-who">
-                <b>{CAPTAIN.name}</b>
-                <span className="mg-role-chip is-leader">社长</span>
-              </div>
-            </div>
-            <div className="mg-drop">
-              <div className="mg-drop-grid">
-                {!picks.length && (
-                  <label className="mg-slot is-add">
-                    <input type="file" accept="image/*" multiple hidden onChange={(event) => {
-                      const files = Array.from(event.target.files || []).filter((file) => file.type.startsWith("image/")).slice(0, 3);
-                      if (files.length) setPicks(files.map((file) => URL.createObjectURL(file)));
-                      event.target.value = "";
-                    }} />
-                    <i className="mg-slot-icon"><Camera size={22} /></i>
-                    <span className="mg-slot-text"><b>上传照片</b><em>最多 3 张，可一次多选</em></span>
-                  </label>
-                )}
-                {picks.map((src, index) => (
-                  <span className="mg-pick" key={`${src}-${index}`}>
-                    <img src={src} alt="待发布的照片" />
-                    <button type="button" className="mg-pick-remove" onClick={() => setPicks((items) => items.filter((_, idx) => idx !== index))} aria-label="移除">×</button>
-                  </span>
-                ))}
-                {picks.length > 0 && picks.length < 3 && (
-                  <label className="mg-slot is-more" title="继续添加照片">
-                    <input type="file" accept="image/*" multiple hidden onChange={(event) => {
-                      const files = Array.from(event.target.files || []).filter((file) => file.type.startsWith("image/")).slice(0, 3 - picks.length);
-                      if (files.length) setPicks((items) => [...items, ...files.map((file) => URL.createObjectURL(file))]);
-                      event.target.value = "";
-                    }} />
-                    <Plus size={13} /><em>还可加 {3 - picks.length} 张</em>
-                  </label>
-                )}
-              </div>
-            </div>
-            <div className="mg-composer-foot">
-              <div className="mg-caption-row">
-                <span className="mg-caption-wrap">
-                  <textarea className="mg-caption" rows={1} maxLength={200} value={caption} placeholder="说一句当时的心情（选填）" onChange={(event) => setCaption(event.target.value)} />
-                  <span className={`mg-caption-count${caption.length >= 200 ? " is-full" : ""}`}>{caption.length}/200</span>
-                </span>
-                <button type="button" className="mg-publish" disabled={!picks.length && !caption.trim()} onClick={publish}>发布分享</button>
-              </div>
-            </div>
-          </div>
           <div className="mg-tabs">
             <button type="button" className={`mg-tab${tab === "all" ? " is-on" : ""}`} onClick={() => setTab("all")}>全部分享<span>{moments.length}</span></button>
-            <button type="button" className={`mg-tab${tab === "featured" ? " is-on" : ""}`} onClick={() => setTab("featured")}><Star size={12} />精选<span>{featuredOf().length}</span></button>
+            <button type="button" className={`mg-tab${tab === "featured" ? " is-on" : ""}`} onClick={() => setTab("featured")}>精选<span>{featuredOf().length}</span></button>
             <button type="button" className={`mg-tab${tab === "mine" ? " is-on" : ""}`} onClick={() => setTab("mine")}>我的分享<span>{moments.filter(isMine).length}</span></button>
           </div>
           <div className="mg-feed">
@@ -332,43 +306,20 @@ export function ManageMomentPage({ activity, club, onBack, onNotify }) {
                 <strong>{emptyCopy.title}</strong>
                 <span>{emptyCopy.text}</span>
               </div>
-            ) : shown.map((moment) => {
-              const mine = isMine(moment);
-              const photos = moment.photos || [];
-              return (
-                <article className={`mg-post${moment.featured ? " is-featured" : ""}`} key={moment.id}>
-                  <div className="mg-post-head">
-                    <Avatar name={moment.author} />
-                    <b>{moment.author}</b>
-                    <time>{moment.time}</time>
-                    <button type="button" className={`feature-star${moment.featured ? " is-on" : ""}`} onClick={() => toggleFeature(moment.id)} aria-pressed={moment.featured ? "true" : "false"} title={moment.featured ? "取消精选" : "设为精选"}>
-                      <Star size={12} weight={moment.featured ? "fill" : "regular"} /><span>{moment.featured ? "精选" : "设为精选"}</span>
-                    </button>
-                    {mine && <button type="button" className="mg-post-del" onClick={() => setDeleteTarget(moment)} aria-label="删除这条分享"><Trash size={13} /></button>}
-                  </div>
-                  <p className={`mg-post-text${moment.caption ? "" : " is-empty"}`}>{moment.caption || "分享了现场素材，没有写感想。"}</p>
-                  {photos.length > 0 && (
-                    <div className={`mg-post-photos is-${photos.length}`}>
-                      {photos.map((src, index) => (
-                        <button type="button" className="mg-photo" key={`${src}-${index}`} onClick={() => openViewer(moment)}>
-                          <img src={src} alt="活动瞬间照片" />
-                          {photos.length > 1 && index === 0 && <span className="mg-photo-count">{photos.length} 张</span>}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <div className="mg-post-foot">
-                    <button type="button" className={`mg-like${moment.liked ? " is-on" : ""}`} onClick={() => toggleLike(moment.id)}>
-                      <Heart size={13} weight={moment.liked ? "fill" : "regular"} /><span>{moment.likes}</span>
-                    </button>
-                    <button type="button" className="mg-comment" onClick={() => openViewer(moment)}>
-                      <ChatCircleDots size={13} /><span>{moment.commentList.length} 条评论</span>
-                    </button>
-                    {mine && <span className="mg-mine-tag">我的分享</span>}
-                  </div>
-                </article>
-              );
-            })}
+            ) : (
+              <div className="moment-grid">
+                {shown.map((moment) => (
+                  <MomentCard
+                    key={moment.id}
+                    entry={{ act: activity, moment }}
+                    onOpen={() => openViewer(moment)}
+                    onToggleFeature={() => toggleFeature(moment.id)}
+                    onDelete={() => setDeleteTarget(moment)}
+                    isMine={isMine(moment)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -381,6 +332,36 @@ export function ManageMomentPage({ activity, club, onBack, onNotify }) {
           onComment={addComment}
         />
       )}
+      {showComposer && <div className="moment-composer is-layer" role="presentation" onClick={closeComposer}>
+        <form className="moment-composer-card" onSubmit={publish} onClick={(event) => event.stopPropagation()}>
+          <button type="button" className="moment-composer-close" onClick={closeComposer} aria-label="关闭分享">×</button>
+          <div className="moment-composer-head"><strong>分享这一刻</strong></div>
+          <div className="moment-composer-inner">
+            <div className="moment-composer-media">
+              <input ref={mediaInputRef} type="file" accept="image/*,video/*" multiple hidden onChange={uploadMedia} />
+              {!composerHasMedia ? (
+                <button type="button" className="moment-upload-btn" onClick={() => mediaInputRef.current?.click()}>
+                  <span className="moment-upload-icon"><UploadSimple size={18} /></span>
+                  <span className="moment-upload-text"><strong>上传照片或视频</strong><em>最多 3 张照片，或 1 段视频，二者不能同时发布</em></span>
+                </button>
+              ) : (
+                <>
+                  <div className="moment-pick-list">
+                    {selectedVideo && <span className="moment-pick"><video src={selectedVideo} muted playsInline /><i className="moment-pick-badge">视频</i><button type="button" className="moment-pick-remove" onClick={() => setSelectedVideo(null)} aria-label="移除">×</button></span>}
+                    {selectedPhotos.map((src) => <span className="moment-pick" key={src}><img src={src} alt="待发布素材" /><button type="button" className="moment-pick-remove" onClick={() => setSelectedPhotos((items) => items.filter((item) => item !== src))} aria-label="移除">×</button></span>)}
+                    {!selectedVideo && selectedPhotos.length < 3 && <button type="button" className="moment-pick-add" onClick={() => mediaInputRef.current?.click()} aria-label="继续添加">＋</button>}
+                  </div>
+                  <p className="moment-pick-tip"><Camera size={12} /><span>{composerTip}</span></p>
+                </>
+              )}
+            </div>
+            <div className="moment-composer-row">
+              <input type="text" maxLength={120} value={text} onChange={(event) => setText(event.target.value)} placeholder="说一句当时的心情（选填）" />
+              <button type="submit" className={`moment-publish${composerHasMedia ? "" : " is-idle"}`}>{!selectedVideo && selectedPhotos.length > 1 ? `发布 ${selectedPhotos.length} 张` : "发布"}</button>
+            </div>
+          </div>
+        </form>
+      </div>}
       {deleteTarget && (
         <div className="moment-layer" role="presentation" onClick={() => setDeleteTarget(null)}>
           <section className="moment-confirm" role="dialog" aria-modal="true" aria-label="删除分享" onClick={(event) => event.stopPropagation()}>
@@ -403,25 +384,34 @@ export function ManageMomentPage({ activity, club, onBack, onNotify }) {
 
 /* ---------- 总览卡片：单张封面 + 卡片内多图切换（首张无上一张、末张无下一张） ---------- */
 
-function MomentCard({ entry, onOpen }) {
+function MomentCard({ entry, onOpen, onToggleFeature, onDelete, isMine = false }) {
   const [turnIndex, setTurnIndex] = useState(0);
-  const photos = entry.moment.photos || [];
-  const author = entry.moment.author || "社团成员";
-  const multi = photos.length > 1;
+  const moment = entry.moment;
+  const photos = moment.photos || [];
+  const author = moment.author || "社团成员";
+  const isVideo = moment.type === "video";
+  const multi = !isVideo && photos.length > 1;
+  const cover = isVideo ? (moment.cover || photos[0] || "assets/moment-team-1.jpg") : (photos[turnIndex] || "");
   const turn = (delta) => (event) => { event.stopPropagation(); setTurnIndex((value) => Math.min(Math.max(value + delta, 0), photos.length - 1)); };
   return (
-    <article className="mcard" key={entry.moment.id}>
+    <article className="mcard" key={moment.id}>
+      {onToggleFeature && (
+        <button type="button" className={`mcard-feature${moment.featured ? " is-on" : ""}`} onClick={onToggleFeature} aria-pressed={moment.featured ? "true" : "false"} title={moment.featured ? "取消精选" : "设为精选"}>
+          <Star size={11} weight={moment.featured ? "fill" : "regular"} /><span>{moment.featured ? "精选" : "设为精选"}</span>
+        </button>
+      )}
       <button className="mcard-media" type="button" onClick={() => onOpen(entry)}>
-        <img src={photos[turnIndex] || ""} alt={entry.act.title} loading="lazy" />
+        <img src={cover} alt={entry.act.title} loading="lazy" />
         <span className="mcard-activity">{entry.act.title}</span>
-        <span className="mcard-count">{multi ? `${turnIndex + 1} / ${photos.length}` : "1 张"}</span>
+        <span className="mcard-count">{isVideo ? "视频" : multi ? `${turnIndex + 1} / ${photos.length}` : "1 张"}</span>
         {multi && turnIndex > 0 && <span className="mcard-turn is-prev" role="button" aria-label="上一张照片" onClick={turn(-1)}>‹</span>}
         {multi && turnIndex < photos.length - 1 && <span className="mcard-turn is-next" role="button" aria-label="下一张照片" onClick={turn(1)}>›</span>}
       </button>
       <div className="mcard-foot">
         <i style={{ background: avatarColor(author) }}>{String(author).charAt(0)}</i>
         <span>{author}</span>
-        <time>{entry.moment.time || ""}</time>
+        <time>{moment.time || ""}</time>
+        {isMine && onDelete && <button type="button" className="mcard-del" onClick={onDelete} aria-label="删除这条分享"><Trash size={12} /></button>}
       </div>
     </article>
   );

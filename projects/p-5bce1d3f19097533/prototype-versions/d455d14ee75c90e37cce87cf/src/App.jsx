@@ -618,921 +618,6 @@ function PageHeader({ title, back, onBack, actions }) {
   );
 }
 
-// ===== 小果：全局问答助手 =====
-// 每个页面一套上下文 + 引导问题；问题会轮换展示，避免入口长期不变。
-const XIAOGUO_CONTEXTS = {
-  home: {
-    role: "社团问答助手",
-    label: "学生社团 · 我的社团看板 · 2026—2027 上学期",
-    welcome: "你好，我是小果。看板上的社团、报名、学时的数据，都可以直接问我。",
-    placeholder: "问问社团、报名或学分…",
-    questions: [
-      "我还有几条申请在审核中？",
-      "哪些社团快满员了，要尽快报？",
-      "社团学分是怎么折算的？",
-    ],
-  },
-  plaza: {
-    role: "社团广场助手",
-    label: "社团广场 · 2026—2027 上学期",
-    welcome: "你好，我是小果。想找社团、看名额或问报名条件，都可以问我。",
-    placeholder: "问问可报名的社团或名额…",
-    questions: [
-      "现在有几个社团能报名？",
-      "哪些社团名额最紧张？",
-      "加入社团需要什么条件？",
-    ],
-  },
-  mine: {
-    role: "社团报名助手",
-    label: "我报名的社团 · 2026—2027 上学期",
-    welcome: "你好，我是小果。你报名的社团、承担的角色和参与记录，都可以问我。",
-    placeholder: "问问我报名的社团…",
-    questions: [
-      "我加入了哪几个社团？",
-      "我的学分申请到哪一步了？",
-      "社长和成员的身份有什么区别？",
-    ],
-  },
-  manage: {
-    role: "社团管理助手",
-    label: "我管理的社团 · 2026—2027 上学期",
-    welcome: "你好，我是小果。成员、活动、入团申请这些管理数据，都可以问我。",
-    placeholder: "问问成员、活动或审核…",
-    questions: [
-      "足球联盟还差几名成员？",
-      "还有几条入团申请等我审核？",
-      "社团学时怎么分给成员？",
-    ],
-  },
-  "manage-moments": {
-    role: "活动瞬间助手",
-    label: "活动瞬间管理 · 本学期活动",
-    welcome: "你好，我是小果。活动瞬间的可见范围和精选规则，都可以问我。",
-    placeholder: "问问活动瞬间的设置…",
-    questions: [
-      "活动瞬间谁能看到？",
-      "怎么把成员分享设为精选？",
-      "我发的分享能修改吗？",
-    ],
-  },
-  report: {
-    role: "报告问答助手",
-    label: "我的社团学期图鉴 · 2026—2027 上学期 · 数据截至 2026-10-26",
-    welcome: "你好，我是小果。这份报告里的出勤、学分、社团和活动数据，都可以直接问我。",
-    placeholder: "问问这学期的出勤、学分或活动…",
-    questions: [
-      "我的出勤率为什么是 50%？",
-      "还有学时没提交吗？",
-      "学分怎么折算、封顶多少？",
-      "这学期还有几场活动没开展？",
-    ],
-  },
-  detail: {
-    role: "社团详情助手",
-    label: "社团详情 · 2026—2027 上学期",
-    welcome: "你好，我是小果。这个社团的名额、报名时间和招新要求，都可以问我。",
-    placeholder: "问问这个社团的名额或要求…",
-    questions: [
-      "这个社团还差几名成员？",
-      "报名什么时候截止？",
-      "加入需要什么条件？",
-      "最近一场活动是什么时候？",
-    ],
-  },
-  applications: {
-    role: "社团申报助手",
-    label: "我的申报 · 2026—2027 上学期",
-    welcome: "你好，我是小果。申报进度、退回原因和修改方式，都可以问我。",
-    placeholder: "问问申报进度…",
-    questions: [
-      "我提交的申报现在到哪一步了？",
-      "申报被退回后要改什么？",
-      "申报通过后多久能开始招新？",
-    ],
-  },
-  drafts: {
-    role: "申报草稿助手",
-    label: "申报草稿箱",
-    welcome: "你好，我是小果。草稿的保存和提交规则，都可以问我。",
-    placeholder: "问问草稿的保存规则…",
-    questions: [
-      "草稿会保存多久？",
-      "草稿能直接提交审核吗？",
-      "提交后草稿还在吗？",
-    ],
-  },
-  "declaration-form": {
-    role: "社团申报助手",
-    label: "申报社团 · 填写指南",
-    welcome: "你好，我是小果。申报要填什么、怎么填更容易通过，都可以问我。",
-    placeholder: "问问申报要怎么填…",
-    questions: [
-      "申报社团需要写哪些内容？",
-      "计划人数上限怎么填？",
-      "社团简介怎么写更容易通过？",
-    ],
-  },
-  "renewal-details": {
-    role: "社团资料助手",
-    label: "社团资料更新 · 2026—2027 上学期",
-    welcome: "你好，我是小果。资料更新的影响和生效时间，都可以问我。",
-    placeholder: "问问资料更新的影响…",
-    questions: [
-      "改哪些资料会影响本学期报告？",
-      "提交后多久生效？",
-      "历史学期的数据会被覆盖吗？",
-    ],
-  },
-  "moment-wall": {
-    role: "活动瞬间助手",
-    label: "活动瞬间 · 本社团活动",
-    welcome: "你好，我是小果。活动瞬间的可见范围、发布和修改规则，都可以问我。",
-    placeholder: "问问活动瞬间的规则…",
-    questions: [
-      "活动瞬间谁能看到？",
-      "我发的分享能修改吗？",
-      "怎么把分享设为精选？",
-    ],
-  },
-};
-
-const xgContextOf = (page) => XIAOGUO_CONTEXTS[page] || XIAOGUO_CONTEXTS.home;
-
-function xgIntroAnswer(page) {
-  const context = xgContextOf(page);
-  return {
-    topic: "greeting",
-    title: "你好，我是小果，负责社团模块的数据问答。",
-    rows: [],
-    paragraphs: [`我读取的是「${context.label}」，出勤、学分、名额、活动安排这些都可以问。`],
-    note: "",
-    actions: [],
-    followUps: context.questions.slice(0, 3),
-  };
-}
-
-function xgThanksAnswer(page) {
-  return {
-    topic: "thanks",
-    title: "不客气，社团里的数据随时可以问我。",
-    rows: [],
-    paragraphs: ["当前页面没有的数据我不会猜，会直接告诉你去哪个页面看。"],
-    note: "",
-    actions: [],
-    followUps: xgContextOf(page).questions.slice(0, 3),
-  };
-}
-
-function xgFallbackAnswer(page) {
-  const context = xgContextOf(page);
-  return {
-    topic: `${page}-unknown`,
-    fallback: true,
-    title: "这个问题的答案不在当前页面",
-    rows: [],
-    paragraphs: [`小果现在读取的是「${context.label}」。可以换成当前页面能回答的问题，或者从下面挑一个试试。`],
-    note: "",
-    actions: [],
-    followUps: context.questions.slice(0, 3),
-  };
-}
-
-// 跨页指引：当前页面答不了、但系统别处有的问题，指到对应页面而不是直接拒答
-const XG_CROSS_PAGE = [
-  { page: "report", label: "分析报告", words: ["出勤", "缺勤", "请假", "点名", "签到"], reason: "每场活动的考勤明细记录在分析报告的「活动参与」里。" },
-  { page: "report", label: "分析报告", words: ["学分", "学时", "认定"], reason: "学时核定和学分折算都在分析报告的「学分结果」里。" },
-  { page: "report", label: "分析报告", words: ["精选", "点赞", "评论", "分享"], reason: "你的分享、精选和互动数据都统计在分析报告里。" },
-  { page: "moment-wall", label: "活动瞬间", words: ["活动瞬间", "照片", "发帖"], reason: "活动瞬间的分享与照片在本社团的活动瞬间里查看。" },
-  { page: "applications", label: "我的申报", words: ["申报", "退回", "驳回", "招新"], reason: "社团申报的进度、退回原因都在「我的申报」里。" },
-  { page: "drafts", label: "申报草稿箱", words: ["草稿"], reason: "未提交的申报都存在申报草稿箱里。" },
-  { page: "plaza", label: "社团广场", words: ["报名", "截止", "满员", "名额", "招新"], reason: "开放报名的社团、名额和报名时间都在社团广场。" },
-];
-
-function xgCrossPageAnswer(question, page) {
-  const q = String(question || "").replace(/\s+/g, "");
-  const hit = XG_CROSS_PAGE.find((item) => item.page !== page && item.words.some((word) => q.includes(word)));
-  if (!hit) return null;
-  return {
-    topic: `${page}-cross`,
-    title: `这条要去「${hit.label}」看`,
-    rows: [],
-    paragraphs: [`当前页面没有这部分数据。${hit.reason}`, "点下面的按钮可以直接过去，到那边再问我一次就行。"],
-    note: "",
-    actions: [{ label: `去${hit.label}`, kind: "navigate", page: hit.page }],
-    followUps: xgContextOf(hit.page).questions.slice(0, 2),
-  };
-}
-
-function xgReportAnswer(has, lastTopic) {
-  const RD = REPORT_DATA;
-  const { totals, attended, rate, featuredMoments, leaderClub, leaderMembers, leaderCapacity,
-    leaderEvents, leaderHeld, leaderRecords, creditsEarned, leaderApprovedHours,
-    totalApprovedHours, totalCredits, pendingHours, reviewingHours } = RD;
-  const clubLines = RD.perClub
-    .map((item) => {
-      const tracked = item.tracked.length;
-      return {
-        name: item.club.name,
-        tracked,
-        present: item.summary.present,
-        absent: item.summary.absent,
-        leave: item.summary.leave,
-        waiting: item.summary.waiting,
-        rate: tracked ? Math.round((item.summary.present / tracked) * 100) : 0,
-      };
-    })
-    .sort((a, b) => a.rate - b.rate);
-  const upcoming = leaderEvents.filter((event) => !leaderRecords[event.id]);
-  const remaining = Math.max(leaderEvents.length - leaderHeld, 0);
-
-  const attendance = (detail) => ({
-    topic: "attendance",
-    title: `出勤率 ${rate}%：${totals.tracked} 场点名活动，你到了 ${attended} 场`,
-    rows: [
-      ...clubLines.map((line) => ({ label: line.name, value: `${line.present}/${line.tracked} 场 · ${line.rate}%` })),
-      { label: "缺勤", value: `${totals.absent} 场` },
-      { label: "请假", value: `${totals.leave} 场` },
-      { label: "待确认", value: `${totals.waiting} 场` },
-    ],
-    paragraphs: [
-      detail
-        ? `出勤率＝正常出勤 ÷ 已点名：${attended} ÷ ${totals.tracked} = ${rate}%。请假 ${totals.leave} 场和缺勤 ${totals.absent} 场都算在分母里，${totals.waiting} 场待确认还没有计入。`
-        : `${totals.waiting} 场待确认还没有点名结果，暂不计入出勤率。`,
-    ],
-    note: "数据来源：活动参与（考勤由社长按场次确认）",
-    actions: [{ label: "查看活动参与", kind: "scroll", target: "attendance" }],
-    followUps: ["出勤率会影响学分吗？", "哪个社团出勤率更低？", "待确认的场次算缺勤吗？"],
-  });
-
-  const credits = () => ({
-    topic: "credits",
-    title: `已认定 ${totals.hoursApproved} 学时，折算 ${creditsEarned} 学分`,
-    rows: [
-      { label: "可认定学时", value: `${totals.hoursEligible} 学时` },
-      { label: "已提交", value: `${totals.hoursSubmitted} 学时` },
-      { label: "已认定", value: `${totals.hoursApproved} 学时` },
-      ...(leaderClub ? [{ label: "社长运营（已核定）", value: `${leaderApprovedHours} 学时` }] : []),
-      { label: "合计认定", value: `${totalApprovedHours} 学时 · ${totalCredits} 学分` },
-    ],
-    paragraphs: [
-      `学分规则：满 6 学时得 3 学分，之后每多 1 学时加 1 学分，封顶 6 学分。你的合计已认定 ${totalApprovedHours} 学时，超过封顶线，所以本学期认定 ${totalCredits} 学分。`,
-      pendingHours > 0
-        ? `还有 ${pendingHours} 学时待提交，在学分结果里提交后才会进入审核。`
-        : reviewingHours > 0
-          ? `${reviewingHours} 学时正在审核，通过后学分自动更新，不用重复提交。`
-          : "个人部分已全部核定，不需要再提交。",
-    ],
-    note: "数据来源：学分结果（含社长运营学时）",
-    actions: [{ label: "查看学分结果", kind: "scroll", target: "credits" }],
-    followUps: ["社长运营有多少学时？", "还有学时没提交吗？", "学分封顶是多少？"],
-  });
-
-  const creditImpact = () => ({
-    topic: "credits",
-    title: "会。正常出勤直接决定你能认定多少学时，学时再折算成学分",
-    rows: [
-      { label: "出勤", value: `${attended} 场 × 2 学时 = ${totals.hoursEligible} 学时` },
-      { label: "已认定", value: `${totals.hoursApproved} 学时` },
-      { label: "合计认定", value: `${totalApprovedHours} 学时 · ${totalCredits} 学分` },
-    ],
-    paragraphs: ["每次正常出勤计 2 学时，请假和缺勤不计学时；学时满 6 后开始折算学分，封顶 6 学分。"],
-    note: "数据来源：活动参与 · 学分结果",
-    actions: [{ label: "查看学分结果", kind: "scroll", target: "credits" }],
-    followUps: ["我的出勤率为什么是 50%？", "还有学时没提交吗？"],
-  });
-
-  const members = () => ({
-    topic: "members",
-    title: `${leaderClub.name}当前 ${leaderMembers}/${leaderCapacity} 人，还差 ${Math.max(leaderCapacity - leaderMembers, 0)} 人满员`,
-    rows: [
-      { label: "已加入", value: `${leaderMembers} 人` },
-      { label: "计划人数", value: `${leaderCapacity} 人` },
-      { label: "入社率", value: `${leaderCapacity ? Math.round((leaderMembers / leaderCapacity) * 100) : 0}%` },
-      { label: "待满员", value: `${Math.max(leaderCapacity - leaderMembers, 0)} 人` },
-    ],
-    paragraphs: ["人数取自社团管理页的成员名单，报名审核通过后会自动更新。"],
-    note: "数据来源：我管理的 · 社团成员",
-    actions: [{ label: "去社团管理", kind: "navigate", page: "manage" }],
-    followUps: ["活动开展了几场？", "本学期还剩哪些活动？", "出勤率是多少？"],
-  });
-
-  const events = () => ({
-    topic: "events",
-    title: `本学期 ${leaderEvents.length} 场活动，已开展 ${leaderHeld} 场，还有 ${remaining} 场待开展`,
-    rows: upcoming.slice(0, 3).map((event) => ({
-      label: `${event.date} ${event.time}`,
-      value: `${event.name} · ${event.place}`,
-    })),
-    paragraphs: upcoming.length
-      ? [`待开展的 ${remaining} 场都已排进日程，最近一场是 ${upcoming[0].date} 的${upcoming[0].name}。`]
-      : ["本学期的活动已经全部开展，可以开始准备学期总结。"],
-    note: "数据来源：我管理的 · 本学期活动",
-    actions: [{ label: "去社团管理", kind: "navigate", page: "manage" }],
-    followUps: ["最近一场活动是什么时候？", "足球联盟还差几名成员？", "出勤率是多少？"],
-  });
-
-  const shares = (detail) => ({
-    topic: "shares",
-    title: `本学期你发了 ${totals.shares} 条活动分享，收到 ${totals.likes} 个赞、${totals.comments} 条评论`,
-    rows: [
-      { label: "分享", value: `${totals.shares} 条` },
-      { label: "被设为精选", value: `${totals.featuredShares} 条` },
-      { label: "收到点赞", value: `${totals.likes} 次` },
-      { label: "收到评论", value: `${totals.comments} 条` },
-    ],
-    paragraphs: [
-      detail && featuredMoments.length
-        ? `被精选的是：${featuredMoments.map((moment) => `「${moment.eventName}」${moment.time}`).join("、")}。`
-        : featuredMoments.length
-          ? `精选分享来自 ${featuredMoments.map((moment) => moment.club.name).join("、")}，可以在活动分享里查看原图。`
-          : "本学期还没有被设为精选的分享。",
-    ],
-    note: "数据来源：活动分享（仅统计你本人发布的内容）",
-    actions: [{ label: "查看活动分享", kind: "scroll", target: "shares" }],
-    followUps: ["哪条分享被精选了？", "我一共发了几条分享？", "出勤率是多少？"],
-  });
-
-  const clubsAnswer = () => ({
-    topic: "clubs",
-    title: `本学期你参与了 ${totals.clubs} 个社团`,
-    rows: [
-      ...RD.perClub.map((item) => ({
-        label: item.club.name,
-        value: `${item.club.category} · ${leaderClub && item.club.id === leaderClub.id ? "社长" : "成员"}`,
-      })),
-      ...RD.pendingClubs.map((club) => ({ label: club.name, value: `${club.category} · 申请审核中` })),
-    ],
-    paragraphs: ["社长身份会额外统计社团运营学时；审核中的社团要等社长通过后才计入报告。"],
-    note: "数据来源：数据总览 · 我的社团",
-    actions: [{ label: "查看数据总览", kind: "scroll", target: "overview" }],
-    followUps: ["我在社团里担任什么角色？", "足球联盟还差几名成员？", "这学期还有几场活动没开展？"],
-  });
-
-  const scope = () => ({
-    topic: "scope",
-    title: "这份报告覆盖 2026—2027 学年上学期，数据截至 2026 年 10 月 26 日",
-    rows: [
-      { label: "数据总览", value: "社团、出勤、分享、学时" },
-      ...(leaderClub ? [{ label: "我管理的", value: "成员、活动、全社出勤与分享" }] : []),
-      { label: "活动参与", value: "按社团统计考勤" },
-      { label: "活动分享", value: "本人分享与精选" },
-      { label: "学分结果", value: "学时核定与学分认定" },
-    ],
-    paragraphs: ["小果只读取这份报告里的数据；报名审核进度这类信息，要去对应页面查看。"],
-    note: `数据范围：${totals.clubs} 个社团 · ${totals.tracked} 场活动 · ${totals.shares} 条分享`,
-    actions: [{ label: "回到数据总览", kind: "scroll", target: "overview" }],
-    followUps: xgContextOf("report").questions.slice(0, 3),
-  });
-
-  const byTopic = {
-    attendance: () => attendance(true),
-    credits,
-    members: leaderClub ? members : null,
-    events: leaderClub ? events : null,
-    shares: () => shares(true),
-    clubs: clubsAnswer,
-    scope,
-  };
-
-  if (has("影响") && has("学分", "学时")) return creditImpact();
-  if (has("出勤", "到场", "缺勤", "请假", "点名", "签到")) return attendance(has("为什么", "怎么", "不是100"));
-  if (has("学分", "学时", "认定")) return credits();
-  if (leaderClub && has("成员", "人数", "名额", "还差", "满员", "入社率")) return members();
-  if (leaderClub && has("活动", "开展", "下一场", "场次", "日程")) return events();
-  if (has("分享", "点赞", "评论", "精选", "瞬间", "赞")) return shares(has("哪条", "哪些", "哪一条"));
-  if (has("社团", "角色", "参与")) return clubsAnswer();
-  if (has("报告", "统计", "范围", "数据来源", "截至")) return scope();
-
-  if (lastTopic) {
-    const topicAnswer = byTopic[lastTopic];
-    if (topicAnswer) return topicAnswer();
-  }
-
-  return xgFallbackAnswer("report");
-}
-
-function xgPageAnswer(page, has, ctx) {
-  if (page === "plaza" || page === "home") {
-    const open = clubs.filter((club) => club.state === "open");
-    const nearlyFull = clubs.filter((club) => club.capacity - club.members <= 2);
-    if (has("审核", "申请", "通过了吗")) {
-      return {
-        topic: "home-pending",
-        title: "你有 1 条申请还在审核中",
-        rows: [
-          { label: "机器人探索社", value: "已提交 · 等待社长审核" },
-          { label: "足球联盟", value: "已加入" },
-          { label: "光影戏剧社", value: "已加入" },
-        ],
-        paragraphs: ["社长超时未审核的申请会自动失效，失效后需要重新提交。"],
-        note: "数据来源：我报名的 · 申请状态",
-        actions: [{ label: "去我报名的", kind: "navigate", page: "mine" }],
-        followUps: ["现在还有哪些社团可以报名？", "社团学分是怎么算的？"],
-      };
-    }
-    if (has("截止", "什么时候", "时间")) {
-      return {
-        topic: "plaza-deadline",
-        title: "本学期报名统一在 2026 年 9 月 20 日截止",
-        rows: [
-          { label: "报名截止", value: "2026 年 9 月 20 日" },
-          { label: "审核方式", value: "社长逐条审核" },
-        ],
-        paragraphs: ["已满员或已结束招募的社团不再接受新申请；超时未审核的申请会自动失效。"],
-        note: "数据来源：社团广场 · 报名时间",
-        actions: [{ label: "去社团广场", kind: "navigate", page: "plaza" }],
-        followUps: ["现在有几个社团可以报名？", "哪些社团快满员了？"],
-      };
-    }
-    if (has("满员", "名额", "还差")) {
-      return {
-        topic: "plaza-capacity",
-        title: "这 2 个社团名额最紧张",
-        rows: nearlyFull.map((club) => ({ label: club.name, value: `${club.members}/${club.capacity} 人 · 剩 ${Math.max(club.capacity - club.members, 0)} 个名额` })),
-        paragraphs: ["光影戏剧社已经满员，青春篮球俱乐部只剩 2 个名额，想报名要尽快。"],
-        note: "数据来源：社团广场 · 名额",
-        actions: [{ label: "去社团广场", kind: "navigate", page: "plaza" }],
-        followUps: ["现在有几个社团可以报名？", "报名截止到什么时候？"],
-      };
-    }
-    if (has("条件", "要求", "怎么加入")) {
-      return {
-        topic: "plaza-condition",
-        title: "加入社团只需要提交申请，由社长审核通过",
-        rows: [
-          { label: "申请方式", value: "社团详情页 → 立即报名" },
-          { label: "审核", value: "社长逐条审核，超时自动失效" },
-          { label: "限制", value: "同一社团本学期只能保留一条有效申请" },
-        ],
-        paragraphs: ["各社团的招新要求不同，比如足球联盟欢迎愿意长期参加训练的同学。"],
-        note: "数据来源：社团广场 · 招新说明",
-        actions: [{ label: "去社团广场", kind: "navigate", page: "plaza" }],
-        followUps: ["报名截止到什么时候？", "哪些社团快满员了？"],
-      };
-    }
-    if (has("学分", "学时")) {
-      return {
-        topic: "home-credits",
-        title: "社团学分按出勤学时折算，封顶 6 学分",
-        rows: [
-          { label: "每次出勤", value: "2 学时" },
-          { label: "折算规则", value: "满 6 学时得 3 学分，之后每多 1 学时加 1 学分" },
-          { label: "封顶", value: "6 学分" },
-          { label: "社长运营", value: "每场已开展活动 4 学时" },
-        ],
-        paragraphs: ["本学期你已认定 12 学时，折算 6 学分，已达到封顶。"],
-        note: "数据来源：学分结果 · 学分规则",
-        actions: [{ label: "查看分析报告", kind: "navigate", page: "report" }],
-        followUps: ["我还有申请在审核中吗？", "这学期社团活动还剩几场？"],
-      };
-    }
-    if (has("活动", "几场", "剩")) {
-      return {
-        topic: "home-events",
-        title: "足球联盟本学期还有 5 场活动待开展",
-        rows: [
-          { label: "本学期活动", value: "13 场" },
-          { label: "已开展", value: "8 场" },
-          { label: "待开展", value: "5 场" },
-        ],
-        paragraphs: ["最近一场是 10 月 30 日的日常训练，成员可以在社团详情里查看全部场次。"],
-        note: "数据来源：我管理的 · 本学期活动",
-        actions: [{ label: "去社团管理", kind: "navigate", page: "manage" }],
-        followUps: ["现在还有哪些社团可以报名？", "社团学分是怎么算的？"],
-      };
-    }
-    if (has("报名", "可报", "开放", "有哪些社团", "几个社团")) {
-      return {
-        topic: "plaza-open",
-        title: `现在有 ${open.length} 个社团开放报名`,
-        rows: open.slice(0, 5).map((club) => ({ label: club.name, value: `${club.category} · ${club.members}/${club.capacity} 人` })),
-        paragraphs: [`还有 ${Math.max(open.length - 5, 0)} 个社团在广场列表里；报名统一在 9 月 20 日截止。`],
-        note: "数据来源：社团广场 · 本学期开放社团",
-        actions: [{ label: "去社团广场", kind: "navigate", page: "plaza" }],
-        followUps: ["哪些社团快满员了？", "报名截止到什么时候？", "加入社团需要什么条件？"],
-      };
-    }
-  }
-
-  if (page === "mine") {
-    if (has("角色", "社长")) {
-      return {
-        topic: "mine-role",
-        title: "你是足球联盟的社长，同时是光影戏剧社的成员",
-        rows: [
-          { label: "足球联盟", value: "社长 · 可管理成员与活动" },
-          { label: "光影戏剧社", value: "成员 · 参与活动与分享" },
-        ],
-        paragraphs: ["社长身份会额外统计社团运营学时，成员身份只统计参与学时。"],
-        note: "数据来源：我报名的 · 社团身份",
-        actions: [{ label: "去我管理的", kind: "navigate", page: "manage" }],
-        followUps: ["我加入了哪几个社团？", "这学期我一共参加了几场活动？"],
-      };
-    }
-    if (has("几场", "活动", "参加")) {
-      return {
-        topic: "mine-events",
-        title: "本学期你一共参加了 6 场社团活动",
-        rows: [
-          { label: "点名场次", value: "12 场" },
-          { label: "正常出勤", value: "6 场" },
-          { label: "出勤率", value: "50%" },
-        ],
-        paragraphs: ["完整场次记录在分析报告的「活动参与」里。"],
-        note: "数据来源：活动参与",
-        actions: [{ label: "查看分析报告", kind: "navigate", page: "report" }],
-        followUps: ["我加入了哪几个社团？", "我的学分申请到哪一步了？"],
-      };
-    }
-    if (has("学分", "申请")) {
-      return {
-        topic: "mine-credit",
-        title: "本学期已认定 12 学时，折算 6 学分",
-        rows: [
-          { label: "已认定学时", value: "12 学时" },
-          { label: "已获得学分", value: "6 学分" },
-          { label: "状态", value: "个人部分已核定" },
-        ],
-        paragraphs: ["学分由出勤学时自动折算，满 6 学时得 3 学分，之后每多 1 学时加 1 学分，封顶 6 学分。"],
-        note: "数据来源：学分结果",
-        actions: [{ label: "查看分析报告", kind: "navigate", page: "report" }],
-        followUps: ["我在社团里担任什么角色？", "这学期我一共参加了几场活动？"],
-      };
-    }
-    if (has("哪几个", "加入了", "社团")) {
-      return {
-        topic: "mine-clubs",
-        title: "你加入了 2 个社团，另有 1 个申请在审核",
-        rows: [
-          { label: "足球联盟", value: "社长" },
-          { label: "光影戏剧社", value: "成员" },
-          { label: "机器人探索社", value: "申请审核中" },
-        ],
-        paragraphs: ["审核中的社团要等社长通过后，才会出现在活动与学分统计里。"],
-        note: "数据来源：我报名的 · 社团列表",
-        actions: [{ label: "去我报名的", kind: "navigate", page: "mine" }],
-        followUps: ["我在社团里担任什么角色？", "我的学分申请到哪一步了？"],
-      };
-    }
-  }
-
-  if (page === "manage" && has("审核", "申请", "入团")) {
-    return {
-      topic: "manage-review",
-      title: "还有 2 位同学在等待入团审核",
-      rows: [
-        { label: "待审核申请", value: "2 位" },
-        { label: "社团成员", value: "16 / 30 人" },
-      ],
-      paragraphs: ["入团申请会在成员页签里逐条显示，审核通过后成员人数会立即更新。"],
-      note: "数据来源：社团管理 · 新入团申请",
-      actions: [{ label: "去社团管理", kind: "navigate", page: "manage" }],
-      followUps: ["足球联盟还差几名成员？", "这学期还剩几场活动没开展？"],
-    };
-  }
-
-  if (page === "manage" && !has("学时", "学分") && has("成员", "人数", "满员", "还差")) {
-    return {
-      topic: "manage-members",
-      title: "足球联盟当前 16/30 人，还差 14 人满员",
-      rows: [
-        { label: "已加入", value: "16 人" },
-        { label: "计划人数", value: "30 人" },
-        { label: "入社率", value: "53%" },
-      ],
-      paragraphs: ["成员名单与报名审核联动，审核通过后会自动加入。"],
-      note: "数据来源：社团管理 · 成员",
-      actions: [{ label: "去社团管理", kind: "navigate", page: "manage" }],
-      followUps: ["新入团申请还有几个没审核？", "这学期还剩几场活动没开展？"],
-    };
-  }
-
-  if (page === "manage" && has("活动", "开展", "场次", "剩")) {
-    return {
-      topic: "manage-events",
-      title: "本学期共 13 场活动，已开展 8 场，还有 5 场待开展",
-      rows: [
-        { label: "已开展", value: "8 场" },
-        { label: "待开展", value: "5 场" },
-        { label: "最近一场", value: "10 月 30 日 · 日常训练" },
-      ],
-      paragraphs: ["待开展的活动都排进了日程，成员可以在活动列表里查看时间和场地。"],
-      note: "数据来源：社团管理 · 活动",
-      actions: [{ label: "去社团管理", kind: "navigate", page: "manage" }],
-      followUps: ["足球联盟还差几名成员？", "新入团申请还有几个没审核？"],
-    };
-  }
-
-  if (page === "manage" && has("学时", "学分", "分配")) {
-    return {
-      topic: "manage-credits",
-      title: "社长运营学时按已开展活动计算，成员学时按出勤计算",
-      rows: [
-        { label: "社长运营", value: "每场活动 4 学时" },
-        { label: "成员出勤", value: "每次正常出勤 2 学时" },
-        { label: "折算", value: "6 学时起折算学分，封顶 6 学分" },
-      ],
-      paragraphs: ["学时由系统按考勤统计，不需要社长手工分配。"],
-      note: "数据来源：社团管理 · 社团学分",
-      actions: [{ label: "查看分析报告", kind: "navigate", page: "report" }],
-      followUps: ["这学期还剩几场活动没开展？"],
-    };
-  }
-
-  if (page === "detail" && ctx.club) {
-    const club = ctx.club;
-    const gap = Math.max(club.capacity - club.members, 0);
-    if (has("满员", "还差", "名额", "人数")) {
-      return {
-        topic: "detail-capacity",
-        title: `${club.name}当前 ${club.members}/${club.capacity} 人${gap > 0 ? `，还差 ${gap} 人满员` : "，已经满员"}`,
-        rows: [
-          { label: "已加入", value: `${club.members} 人` },
-          { label: "计划人数", value: `${club.capacity} 人` },
-          { label: "剩余名额", value: `${gap} 个` },
-        ],
-        paragraphs: gap > 0 ? ["还有名额，可以在本页直接提交报名申请。"] : ["已满员，本学期不再接受新的报名申请。"],
-        note: "数据来源：社团详情 · 名额",
-        actions: [{ label: "去社团广场", kind: "navigate", page: "plaza" }],
-        followUps: ["报名什么时候截止？", "加入需要什么条件？"],
-      };
-    }
-    if (has("截止", "什么时候", "时间")) {
-      return {
-        topic: "detail-deadline",
-        title: `报名截止：${club.applyEnd || "2026 年 9 月 20 日"}`,
-        rows: [
-          { label: "当前状态", value: club.window || "报名开放中" },
-          { label: "审核方式", value: "社长逐条审核" },
-        ],
-        paragraphs: ["超过截止时间未审核的申请会自动失效，需要下学期重新提交。"],
-        note: "数据来源：社团详情 · 招新信息",
-        actions: [{ label: "去社团广场", kind: "navigate", page: "plaza" }],
-        followUps: ["这个社团还差几名成员？", "加入需要什么条件？"],
-      };
-    }
-    if (has("条件", "要求", "招新")) {
-      return {
-        topic: "detail-condition",
-        title: "招新要求",
-        rows: [],
-        paragraphs: [club.recruitment || "对本社团活动感兴趣的同学都可以提交申请。"],
-        note: "数据来源：社团详情 · 招新说明",
-        actions: [{ label: "去社团广场", kind: "navigate", page: "plaza" }],
-        followUps: ["这个社团还差几名成员？", "最近一场活动是什么时候？"],
-      };
-    }
-    if (has("活动", "最近", "下一场")) {
-      const next = (club.events || [])[0] || "暂无排期";
-      return {
-        topic: "detail-events",
-        title: "最近一场活动",
-        rows: [{ label: "时间与内容", value: next }],
-        paragraphs: ["活动安排由社长发布，成员可以在活动列表查看全部场次。"],
-        note: "数据来源：社团详情 · 活动",
-        actions: [{ label: "去社团广场", kind: "navigate", page: "plaza" }],
-        followUps: ["这个社团还差几名成员？", "报名什么时候截止？"],
-      };
-    }
-  }
-
-  if (page === "declaration-form") {
-    if (has("哪些内容", "填什么", "材料")) {
-      return {
-        topic: "form-fields",
-        title: "申报要填 4 类内容：基本信息、招新信息、场地、活动计划",
-        rows: [
-          { label: "基本信息", value: "名称、类别、社长、人数上限、封面" },
-          { label: "招新信息", value: "社团简介、联系电话、招新说明" },
-          { label: "场地", value: "拟用场地、场地说明、招新海报" },
-          { label: "活动计划", value: "本学期活动时间、频次与形式" },
-        ],
-        paragraphs: ["带 * 的是必填项，保存草稿不算提交，提交后进入教师审核。"],
-        note: "数据来源：申报表单",
-        actions: [],
-        followUps: ["计划人数上限怎么填？", "活动计划要写到什么程度？"],
-      };
-    }
-    if (has("人数", "上限")) {
-      return {
-        topic: "form-capacity",
-        title: "计划人数上限按场地容量和带队能力来填",
-        rows: [
-          { label: "建议范围", value: "15—40 人" },
-          { label: "说明", value: "上限提交后调整需要教师审核" },
-        ],
-        paragraphs: ["参考现有社团：足球联盟 30 人、山海阅读会 36 人，规模越大对场地和带队要求越高。"],
-        note: "数据来源：申报表单 · 填写说明",
-        actions: [],
-        followUps: ["活动计划要写到什么程度？", "申报社团需要写哪些内容？"],
-      };
-    }
-    if (has("活动计划", "写到", "计划")) {
-      return {
-        topic: "form-plan",
-        title: "活动计划至少写清时间、频次、形式和成果",
-        rows: [
-          { label: "时间", value: "每周或每两周固定时段" },
-          { label: "形式", value: "训练 / 共读 / 创作 / 展示" },
-          { label: "成果", value: "比赛、作品、展演或总结" },
-        ],
-        paragraphs: ["写具体比写得多更重要，审核老师会重点看活动是否可执行。"],
-        note: "数据来源：申报表单 · 活动计划",
-        actions: [],
-        followUps: ["计划人数上限怎么填？", "社团简介怎么写更容易通过？"],
-      };
-    }
-    if (has("简介", "通过")) {
-      return {
-        topic: "form-intro",
-        title: "简介写清三件事：做什么、面向谁、能坚持多久",
-        rows: [
-          { label: "做什么", value: "社团的核心活动" },
-          { label: "面向谁", value: "目标成员与人数规模" },
-          { label: "持续性", value: "活动频次与学期安排" },
-        ],
-        paragraphs: ["避免只写口号，补充一个具体活动例子会更有说服力。"],
-        note: "数据来源：申报表单 · 社团简介",
-        actions: [],
-        followUps: ["申报社团需要写哪些内容？", "活动计划要写到什么程度？"],
-      };
-    }
-  }
-
-  if (page === "applications") {
-    if (has("退回", "修改", "驳回")) {
-      return {
-        topic: "apply-reject",
-        title: "被退回的申报可以修改后重新提交",
-        rows: [
-          { label: "修改范围", value: "除社团名称外的字段" },
-          { label: "重新提交", value: "在当前学期内可再次提交" },
-        ],
-        paragraphs: ["退回原因会显示在申报记录里，按原因逐条修改即可。"],
-        note: "数据来源：我的申报 · 记录",
-        actions: [],
-        followUps: ["我提交的申报现在到哪一步了？"],
-      };
-    }
-    if (has("招新", "通过")) {
-      return {
-        topic: "apply-pass",
-        title: "申报通过后由教师开通招新，通常 1—2 个工作日",
-        rows: [
-          { label: "审核", value: "教师审核申报材料" },
-          { label: "开通招新", value: "通过后自动出现在社团广场" },
-        ],
-        paragraphs: ["开通后需要社长自己在社团管理里确认招新说明和场地。"],
-        note: "数据来源：我的申报 · 审核流程",
-        actions: [],
-        followUps: ["我提交的申报现在到哪一步了？"],
-      };
-    }
-  }
-
-  if (page === "drafts") {
-    if (has("保存", "多久")) {
-      return {
-        topic: "draft-save",
-        title: "草稿会一直保留，直到你提交或删除",
-        rows: [
-          { label: "保存方式", value: "每次编辑后自动保存" },
-          { label: "有效期", value: "本学期内长期保留" },
-        ],
-        paragraphs: ["草稿不会进入审核，也不会出现在社团广场。"],
-        note: "数据来源：申报草稿箱",
-        actions: [],
-        followUps: ["草稿能直接提交审核吗？"],
-      };
-    }
-    if (has("直接提交", "提交")) {
-      return {
-        topic: "draft-submit",
-        title: "草稿可以补全后直接提交审核",
-        rows: [
-          { label: "入口", value: "草稿卡片 → 继续编辑 → 提交审核" },
-          { label: "校验", value: "必填项不完整时无法提交" },
-        ],
-        paragraphs: ["提交后草稿会转为申报记录，不能再作为草稿继续修改。"],
-        note: "数据来源：申报草稿箱",
-        actions: [],
-        followUps: ["草稿会保存多久？"],
-      };
-    }
-  }
-
-  if (page === "manage-moments" || page === "moment-wall") {
-    if (has("谁", "可见", "能看到")) {
-      return {
-        topic: "moment-scope",
-        title: "活动瞬间只对本社团正式成员可见",
-        rows: [
-          { label: "可见范围", value: "本社团成员与社长" },
-          { label: "不对外", value: "不会出现在社团风采或广场" },
-        ],
-        paragraphs: ["社团公开成果需要单独上传到「社团风采」，并由社长标注实际创作成员。"],
-        note: "数据来源：活动瞬间 · 可见范围",
-        actions: [],
-        followUps: ["怎么把成员分享设为精选？", "我发的分享能修改吗？"],
-      };
-    }
-    if (has("精选", "设为")) {
-      return {
-        topic: "moment-featured",
-        title: "社长可以在活动瞬间里把成员分享设为精选",
-        rows: [
-          { label: "操作位置", value: "活动瞬间 → 分享卡片 → 设为精选" },
-          { label: "展示", value: "精选内容会置顶展示" },
-        ],
-        paragraphs: ["建议优先精选有照片、有具体感受的分享。"],
-        note: "数据来源：活动瞬间 · 精选",
-        actions: [],
-        followUps: ["活动瞬间谁能看到？"],
-      };
-    }
-    if (has("修改", "编辑", "删除")) {
-      return {
-        topic: "moment-edit",
-        title: "分享发布后可以修改文字，照片需要重新上传",
-        rows: [
-          { label: "可修改", value: "文字内容" },
-          { label: "不可修改", value: "已发布的照片（需删除后重发）" },
-        ],
-        paragraphs: [],
-        note: "数据来源：活动瞬间 · 发布规则",
-        actions: [],
-        followUps: ["活动瞬间谁能看到？"],
-      };
-    }
-  }
-
-  if (page === "renewal-details") {
-    return {
-      topic: "renewal",
-      title: "更新社团资料会同步到本学期的社团展示",
-      rows: [
-        { label: "生效时间", value: "提交后立即生效" },
-        { label: "报告影响", value: "只影响展示信息，不改动已产生的学时" },
-      ],
-      paragraphs: ["已结束学期报告里的历史数据不会被覆盖。"],
-      note: "数据来源：社团资料更新",
-      actions: [{ label: "返回社团管理", kind: "navigate", page: "manage" }],
-      followUps: ["提交后多久生效？", "哪些资料可以修改？"],
-    };
-  }
-
-  return null;
-}
-
-function answerXiaoGuo(question, ctx) {
-  const q = String(question || "").replace(/\s+/g, "");
-  const has = (...words) => words.some((word) => q.includes(word));
-  const page = ctx?.page || "home";
-
-  if (has("你好", "您好", "在吗", "hi", "hello", "哈喽")) return xgIntroAnswer(page);
-  if (has("谢谢", "感谢", "辛苦")) return xgThanksAnswer(page);
-  if (page === "report") return xgReportAnswer(has, ctx?.lastTopic);
-  const pageAnswer = xgPageAnswer(page, has, ctx || {});
-  if (pageAnswer) return pageAnswer;
-  return xgCrossPageAnswer(question, page) || xgFallbackAnswer(page);
-}
-
-function XiaoGuoLauncher({ context, collapsed, onToggle, onOpen }) {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    setIndex(0);
-    const timer = window.setInterval(() => setIndex((value) => value + 1), 4600);
-    return () => window.clearInterval(timer);
-  }, [context]);
-
-  const question = context.questions[index % context.questions.length];
-
-  if (collapsed) {
-    return (
-      <button type="button" className="xg-fab is-mini" onClick={onToggle} aria-label="展开小果" title="展开小果">
-        <img className="xg-fab-mini-img" src="assets/xiaoguo-ip.jpg" alt="" />
-      </button>
-    );
-  }
-
-  return (
-    <div className="xg-fab">
-      <button type="button" className="xg-fab-main" onClick={onOpen} aria-label="向小果提问">
-        <span className="xg-fab-avatar"><img src="assets/xiaoguo-ip.jpg" alt="" /></span>
-        <span className="xg-fab-text">
-          <strong>问小果</strong>
-          <span className="xg-fab-question" key={question}>{question}</span>
-        </span>
-      </button>
-      <button type="button" className="xg-fab-collapse" onClick={onToggle} aria-label="收起小果" title="收起小果">
-        <CaretDown size={13} weight="bold" />
-      </button>
-    </div>
-  );
-}
-
 function App() {
   const [homeVariant, setHomeVariant] = useState("dashboard"); // "dashboard" (实践看板) | "classic" (社团大厅)
   const [page, setPage] = useState(() => bootParams.get("page") || (typeof window !== "undefined" && window.__PROTO_PAGE__) || "home");
@@ -1587,166 +672,71 @@ function App() {
   const [filters, setFilters] = useState({ term: currentTerm, continued: "all", ended: "all" });
   const [myJoin, setMyJoin] = useState({ football: "joined" });
   const [historyOpen, setHistoryOpen] = useState(false);
-  // 小果：全局悬浮问答入口
-  const [xgOpen, setXgOpen] = useState(false);
-  const [xgCollapsed, setXgCollapsed] = useState(false);
-  const [xgMessages, setXgMessages] = useState([]);
-  const [xgTyping, setXgTyping] = useState(false);
-  const [xgDraft, setXgDraft] = useState("");
-  const xgTimers = useRef([]);
-  const xgBodyRef = useRef(null);
-  const xgLastTopicRef = useRef(null);
-  const [discussionActivity, setDiscussionActivity] = useState(null);
-  const [momentWall, setMomentWall] = useState(() => (bootParams.get("page") || window.__PROTO_PAGE__) === "moment-wall" ? {
-    id: "doc-done",
-    clubName: "校园纪录片社",
-    title: "影视摄影构图与手持云台实操训练",
-    day: "10.18",
-    week: "周五",
-    time: "15:30 - 17:00",
-    venue: "影视工作间 204",
-    status: "已结束",
-    attendance: "已出勤",
-    from: "mine",
-  } : null);
-  const [applyingCreditClub, setApplyingCreditClub] = useState(null);
-  const [manageMomentActivity, setManageMomentActivity] = useState(null);
-  // 学分申请状态机（学生端按钮：申请学分 → 撤回申请(未初审) → 初审中 → 终审中 → 查看学分）。
-  // 状态由社长初审、教师终审推进；学生端仅在「未初审」阶段可撤回。
-  // 原型以两条已加入社团预置「未初审」「终审通过」两种状态，便于核对撤回与查看结果。
-  const [creditStates, setCreditStates] = useState({ "documentary-member": "pending", "reading-member": "approved" });
-  // 学分申报内容留档：提交时写入，撤回后仍保留，供「查看申请」只读回看
-  const [creditApplications, setCreditApplications] = useState({
-    "documentary-member": {
-      hours: "6.0",
-      summary: "本学期参与了 3 次校园人物采访和 2 次剪辑工作，独立完成一段 2 分钟的采访片段粗剪，跟着社长学会了收音和三脚架布光。",
-      file: "校园采访签到与剪辑记录.pdf",
-      submittedAt: "2026-10-20 18:30",
-    },
-    "reading-member": {
-      hours: "3.0",
-      summary: "完成本学期两次主题共读，负责其中一次的书单整理与现场主持，并写了 3 篇读书笔记。",
-      file: "共读签到与读书笔记.pdf",
-      submittedAt: "2026-10-18 20:15",
-    },
-  });
-  const [creditDetailClub, setCreditDetailClub] = useState(null);
-  const [creditResultClub, setCreditResultClub] = useState(null);
+  const [momentWall, setMomentWall] = useState(null); // 活动瞬间二级页：{ ...activity, from }
+  const [discussionActivity, setDiscussionActivity] = useState(null); // 活动讨论抽屉
   const [cancelClub, setCancelClub] = useState(null);
-  const [mineFrom, setMineFrom] = useState("home"); // 记录「我报名的」来源页，用于返回
+  const [mineFrom, setMineFrom] = useState("home"); // 进入「我报名的社团」的来源页
+  const [manageMomentActivity, setManageMomentActivity] = useState(null);
+  // 学分申请：按社团 id 记录申请状态与申请内容
+  const [creditStates, setCreditStates] = useState({});
+  const [creditApplications, setCreditApplications] = useState({});
+  const [applyingCreditClub, setApplyingCreditClub] = useState(null);
+  const [creditResultClub, setCreditResultClub] = useState(null);
+  const [creditDetailClub, setCreditDetailClub] = useState(null);
 
-  const isAllTerms = filters.term === "全部学期";
-  const activeTerm = filters.term && !isAllTerms ? filters.term : currentTerm;
-  const activeFilterCount = [filters.term !== "" && filters.term !== currentTerm && !isAllTerms].filter(Boolean).length;
-  const scopeText = isAllTerms ? "全部学期" : filters.term && filters.term !== currentTerm ? filters.term : "本学期";
-  const joinedCount = Object.values(myJoin).filter((v) => v === "joined").length;
-  const pendingCount = 1; // 机器人探索社申请审核中（静态示意）
-  const openCount = clubs.filter((c) => c.state === "open" && myJoin[c.id] !== "joined").length;
-
-  const visibleClubs = useMemo(() => clubs.filter((club) => {
-    const keywordMatch = `${club.name}${club.captain}${club.short}`.includes(keyword.trim());
-    const categoryMatch = !category || category === "全部" || club.category === category;
-    const termMatch = isAllTerms || club.term === activeTerm;
-    const continuedMatch = !filters.continued || filters.continued === "all" || (filters.continued === "yes") === Boolean(club.continued);
-    const endedMatch = !filters.ended || filters.ended === "all" || (filters.ended === "yes") === Boolean(club.ended);
-    const joinableMatch = !onlyJoinable || club.state === "open";
-    return keywordMatch && categoryMatch && termMatch && continuedMatch && endedMatch && joinableMatch;
-  }), [keyword, category, onlyJoinable, activeTerm, isAllTerms, filters]);
-
+  const toastTimer = useRef(null);
+  // 轻提示：顶部 Toast，2.4 秒后自动消失
   const notify = (message) => {
+    if (!message) return;
     setToast(message);
-    window.setTimeout(() => setToast(""), 2400);
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(""), 2400);
   };
 
+  const navigate = (next) => setPage(next);
+
+  // 看板快捷定位：跳到「我报名的社团」并滚动到指定社团（或学分入口）
+  const locateMyClub = (club) => {
+    setMineFrom("home");
+    setMyClubFocus({ id: club?.id, name: club?.name, target: "card" });
+    setPage("mine");
+  };
+
+  const locateCredit = () => {
+    setMineFrom("home");
+    setMyClubFocus({ id: "documentary-member", target: "credit" });
+    setPage("mine");
+  };
+
+  // 下一学期资料更新提交
   const submitRenewalRequest = (request) => {
+    const clubName = request?.club?.name || currentManagedClub.name;
     setRenewalRequest(null);
     setPage("manage");
-    notify(`「${request.club.name}」延续到下学期（${request.targetTerm}）申请已提交，等待教师确认。`);
+    notify(`「${clubName}」下一学期资料已提交，等待教师确认。`);
   };
 
-  const navigate = (nextPage) => {
-    setPage(nextPage);
-    setSelectedClub(null);
-    if (nextPage === "home") setHomeVariant("dashboard");
-    if (nextPage !== "mine") setMyClubFocus(null);
-  };
+  const scopeTerm = filters.term || currentTerm;
+  const visibleClubs = useMemo(() => {
+    const key = keyword.trim();
+    return clubs.filter((club) => {
+      if (scopeTerm && club.term !== scopeTerm) return false;
+      if (key && !club.name.includes(key)) return false;
+      if (category && category !== "全部" && club.category !== category) return false;
+      if (onlyJoinable && club.state !== "open") return false;
+      return true;
+    });
+  }, [keyword, category, onlyJoinable, scopeTerm]);
 
-  // 从看板跳到「我报名的」并定位到某个社团卡片：target="credit" 时直接滚到该社团的学分按钮
-  const locateMyClub = (club, target = "card") => {
-    if (!club) return;
-    setMyClubFocus({ id: club.id, name: club.name, target, at: Date.now() });
-    navigate("mine");
-  };
-
-  // 顶部「学分认定中」通报条：定位到演示学分申请的社团卡片
-  const locateCredit = () => {
-    setMyClubFocus({ id: "documentary-member", target: "credit", at: Date.now() });
-    navigate("mine");
-  };
-
-  // ===== 小果：全局悬浮问答 =====
-  const xgContext = xgContextOf(page);
-
-  useEffect(() => () => {
-    xgTimers.current.forEach((timer) => window.clearTimeout(timer));
-  }, []);
-
-  // 切换页面时重置会话，避免上一页的回答串到当前页面
-  useEffect(() => {
-    setXgMessages([]);
-    setXgTyping(false);
-    xgLastTopicRef.current = null;
-  }, [page]);
-
-  useEffect(() => {
-    if (!xgOpen) return undefined;
-    const onKey = (event) => {
-      if (event.key === "Escape") setXgOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [xgOpen]);
-
-  useEffect(() => {
-    const body = xgBodyRef.current;
-    if (body) body.scrollTop = body.scrollHeight;
-  }, [xgMessages, xgTyping, xgOpen]);
-
-  const xgSend = (rawText) => {
-    const text = String(rawText ?? xgDraft).trim();
-    if (!text || xgTyping) return;
-    const stamp = Date.now();
-    setXgMessages((list) => [...list, { id: `u-${stamp}`, role: "user", text }]);
-    setXgDraft("");
-    setXgTyping(true);
-    const timer = window.setTimeout(() => {
-      const answer = answerXiaoGuo(text, {
-        page,
-        lastTopic: xgLastTopicRef.current,
-        club: selectedClub,
-      });
-      xgLastTopicRef.current = answer.topic;
-      // 追问要能真的答出来：把当前页面会落空的追问过滤掉
-      const followCtx = { page, lastTopic: answer.topic, club: selectedClub };
-      const followUps = (answer.followUps || []).filter((item) => !answerXiaoGuo(item, followCtx).fallback);
-      setXgMessages((list) => [...list, { id: `b-${stamp}`, role: "bot", ...answer, followUps }]);
-      setXgTyping(false);
-    }, 720);
-    xgTimers.current.push(timer);
-  };
-
-  const xgRunAction = (action) => {
-    setXgOpen(false);
-    if (action.kind === "navigate") {
-      navigate(action.page);
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      const target = document.querySelector(`[data-report-section="${action.target}"]`);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 260);
-    xgTimers.current.push(timer);
-  };
+  const activeFilterCount =
+    (keyword.trim() ? 1 : 0) +
+    (category && category !== "全部" ? 1 : 0) +
+    (onlyJoinable ? 1 : 0) +
+    (scopeTerm !== currentTerm ? 1 : 0);
+  const scopeText = scopeTerm === currentTerm ? "本学期" : `${scopeTerm} `;
+  const joinedCount = Object.values(myJoin).filter((state) => state === "joined").length;
+  const pendingCount = Object.values(myJoin).filter((state) => state === "pending").length;
+  const openCount = clubs.filter((club) => club.state === "open").length;
 
   const showClub = (club, from = "home", view = "detail") => {
     // 不同入口的社团对象字段不一致（看板「我管理的」用 membersCount/cover/phone），统一补齐详情页所需字段
@@ -2257,29 +1247,6 @@ function App() {
         />
       )}
       {toast && <div className="toast" role="status">{toast}</div>}
-      <XiaoGuoLauncher
-        context={xgContext}
-        collapsed={xgCollapsed}
-        onToggle={() => setXgCollapsed((value) => !value)}
-        onOpen={() => {
-          setXgTyping(false);
-          setXgDraft("");
-          setXgOpen(true);
-        }}
-      />
-      {xgOpen && (
-        <XiaoGuoDrawer
-          context={xgContext}
-          messages={xgMessages}
-          typing={xgTyping}
-          draft={xgDraft}
-          onDraftChange={setXgDraft}
-          onSend={xgSend}
-          onClose={() => setXgOpen(false)}
-          onAction={xgRunAction}
-          bodyRef={xgBodyRef}
-        />
-      )}
     </div>
   );
 }
@@ -3606,10 +2573,80 @@ const coverPresetOptions = [
   { key: "football", label: "体育竞技", category: "体育" },
 ];
 
-// 三个起点问题：从「为什么办」出发，再确定方向与成立后想先做成的事。
+// 三个起点问题：先定社团细项，再回答为什么办、成立后想先做成什么。
+const AI_TEXT_LIMIT = 200;
 const aiPurposeOptions = ["找到同好一起做喜欢的事", "把兴趣练得更专业", "给同学一个展示的舞台", "想尝试一件没做过的事"];
-const aiDirectionOptions = ["运动与健康", "影像与艺术", "科技与动手", "阅读与思辨"];
-const aiOutcomeOptions = ["先办一次开放体验活动", "完成一个可以展示的作品", "形成固定的每周活动", "参加一次校内展示或比赛"];
+// 「你希望它是什么社团？」的热门方向分类：与学校配置解耦，仅作为起稿灵感。
+// category 用于把具体方向映射回表单里的四类官方类别。
+const aiClubCategories = [
+  { name: "球类运动", category: "体育", items: ["足球", "篮球", "排球", "羽毛球", "乒乓球", "网球", "棒球", "台球"] },
+  { name: "表演艺术", category: "艺术", items: ["话剧", "音乐剧", "街舞", "中国舞", "合唱", "相声", "主持", "舞台剧"] },
+  { name: "科技创客", category: "科技", items: ["机器人", "编程", "无人机", "航模", "电子制作", "3D 打印", "创客发明", "人工智能"] },
+  { name: "影像传媒", category: "艺术", items: ["微电影", "校园纪录片", "短视频", "摄影", "播客", "校园记者", "动画制作", "影视配音"] },
+  { name: "文学阅读", category: "人文", items: ["读书会", "诗歌", "小说创作", "辩论", "演讲", "剧本写作", "校刊编辑", "书评写作"] },
+  { name: "视觉艺术", category: "艺术", items: ["绘画", "书法", "动漫", "平面设计", "手工", "篆刻", "插画", "陶艺"] },
+  { name: "音乐器乐", category: "艺术", items: ["钢琴", "吉他", "民乐", "管弦乐", "阿卡贝拉", "音乐制作", "口琴", "打击乐"] },
+  { name: "志愿服务", category: "人文", items: ["校园向导", "社区服务", "环保行动", "动物保护", "公益募捐", "支教助学", "敬老服务", "图书整理"] },
+  { name: "科学探索", category: "科技", items: ["天文观测", "物理实验", "生物探究", "化学实验", "数学建模", "气象观察", "地理考察", "脑科学"] },
+  { name: "语言交流", category: "人文", items: ["英语角", "日语", "法语", "德语", "模拟联合国", "国际交流", "翻译", "世界文化"] },
+  { name: "传统文化", category: "人文", items: ["汉服", "国乐", "围棋", "象棋", "茶艺", "非遗手工", "诗词吟诵", "国学"] },
+  { name: "生活实践", category: "人文", items: ["烘焙", "烹饪", "咖啡", "园艺", "手账", "缝纫", "收纳整理", "校园种植"] },
+  { name: "田径健身", category: "体育", items: ["跑步", "田径", "跳绳", "健身", "飞盘", "定向越野", "骑行", "登山"] },
+  { name: "益智竞技", category: "人文", items: ["魔方", "桌游", "桥牌", "国际象棋", "电子竞技", "数独", "拼图", "军棋"] },
+];
+const AI_IDEA_BATCH_SIZE = 6;
+
+// 学校配置的类别数量不定：不展示类别名，按类别轮流合并成一个项目池，
+// 这样每批 6 个具体方向会来自不同类别，不会集中在一个领域。
+const aiDirectionPool = (() => {
+  const longest = Math.max(...aiClubCategories.map((group) => group.items.length));
+  const pool = [];
+  for (let index = 0; index < longest; index += 1) {
+    aiClubCategories.forEach((group) => {
+      if (group.items[index]) pool.push(group.items[index]);
+    });
+  }
+  return pool;
+})();
+const aiIdeaCategoryOf = (label) =>
+  aiClubCategories.find((group) => group.items.includes(label))?.category || "";
+
+// 选到具体社团细项时，按类别生成对应内容，避免出现「选了钢琴却写成足球」。
+const aiIdeaTemplates = {
+  体育: {
+    capacity: "30",
+    cover: "football",
+    summary: (label) => `面向喜欢${label}的同学，组织每周固定训练与校内交流赛，帮助零基础同学掌握基本技术，也为核心成员提供比赛机会。`,
+    recruitment: (label) => `零基础也可以加入；希望每周能稳定参加一次${label}活动，愿意遵守社团安全与场地规定。`,
+    venueNote: "每周 1 次，需要运动场地与基础器材存放空间，具体场地按学校排期申请。",
+    plan: (label) => `本学期计划开展 12 次 ${label}常规训练，组织 2 场年级交流赛，学期末进行一次技术与体能测评。`,
+  },
+  艺术: {
+    capacity: "24",
+    cover: "drama",
+    summary: (label) => `围绕${label}开展日常排练与创作，成员按兴趣分组打磨作品，学期末完成一次面向全校的展示。`,
+    recruitment: (label) => `欢迎对${label}感兴趣的同学；有无基础都可以，愿意稳定参加排练与创作即可。`,
+    venueNote: "每周 1 次，需要可排练或创作的室内空间，并具备基础器材存放条件。",
+    plan: (label) => `本学期开展 12 次 ${label}活动，完成 1—2 个可展示的作品，学期末举办一次社团展示或交流。`,
+  },
+  科技: {
+    capacity: "20",
+    cover: "robot",
+    summary: (label) => `围绕${label}开展动手实践与项目制作，成员以小组为单位完成可展示的成果。`,
+    recruitment: (label) => `对${label}感兴趣即可，有无基础都可以；希望每周能参加一次集中活动。`,
+    venueNote: "每周 1 次，需要可供电、有操作台面的创客教室，并具备器材存放条件。",
+    plan: (label) => `本学期开展 10 次 ${label}主题活动，从基础技能到小组项目逐步推进，学期末完成成果展示与互评。`,
+  },
+  人文: {
+    capacity: "25",
+    cover: "reading",
+    summary: (label) => `围绕${label}开展定期共读、讨论与表达练习，在交流中拓展视野，并尝试把讨论整理成可展示的成果。`,
+    recruitment: (label) => `愿意稳定参加${label}相关活动，乐于表达也愿意倾听；无需提前准备专业知识。`,
+    venueNote: "每周 1 次，需要安静、可围坐讨论的室内空间，最好具备投影或白板。",
+    plan: (label) => `本学期完成 6 次 ${label}主题活动与 3 次分享，学期末整理一份成果合集。`,
+  },
+};
+const aiOutcomeOptions = ["举办一次开放体验活动", "完成一个可以展示的作品", "提供每周交流学习的机会", "参加一次校内展示或比赛"];
 
 const aiPurposeIntro = {
   "找到同好一起做喜欢的事": "我们想为有相同兴趣的同学提供一个一起玩、一起进步的圈子。",
@@ -3619,9 +2656,9 @@ const aiPurposeIntro = {
 };
 
 const aiOutcomeIntro = {
-  "先办一次开放体验活动": "成立初期先办一次开放体验活动，让更多同学了解并加入。",
+  "举办一次开放体验活动": "成立初期先举办一次开放体验活动，让更多同学了解并加入。",
   "完成一个可以展示的作品": "成立初期以完成一个可展示的作品为目标，边做边招募成员。",
-  "形成固定的每周活动": "先把每周固定活动跑顺，形成稳定的参与节奏。",
+  "提供每周交流学习的机会": "把每周活动固定下来，为成员提供稳定的交流学习机会。",
   "参加一次校内展示或比赛": "成立初期以参加一次校内展示或比赛为目标，倒推准备内容。",
 };
 
@@ -3629,6 +2666,7 @@ const aiOutcomeIntro = {
 const aiScenarios = {
   sports: {
     category: "体育",
+    cover: "football",
     categoryReason: "你提到固定训练和比赛，属于以运动技能与赛事为主的社团。",
     names: ["绿茵足球社", "奔跑者足球联盟", "校园足球兴趣社"],
     capacity: "30",
@@ -3639,6 +2677,7 @@ const aiScenarios = {
   },
   art: {
     category: "艺术",
+    cover: "drama",
     categoryReason: "你希望拍摄、剪辑并做展映，属于以影像创作为主的艺术类社团。",
     names: ["光影纪录社", "拾光影像社", "校园纪实影像社"],
     capacity: "20",
@@ -3649,6 +2688,7 @@ const aiScenarios = {
   },
   tech: {
     category: "科技",
+    cover: "robot",
     categoryReason: "你提到结构搭建与编程，属于以工程实践和科技创作为主的科技类社团。",
     names: ["机器人创客社", "未来工程师社", "智造探索社"],
     capacity: "18",
@@ -3659,6 +2699,7 @@ const aiScenarios = {
   },
   humanities: {
     category: "人文",
+    cover: "reading",
     categoryReason: "你的描述更偏向阅读、讨论与表达，建议归为人文类社团。",
     names: ["拾光读书会", "知行讨论社", "山海人文社"],
     capacity: "25",
@@ -3677,11 +2718,50 @@ const matchAiScenario = (text) => {
   return null;
 };
 
+// 图片识别（原型模拟）：按文件名线索判断照片里的活动类型，识别不到时按文件大小轮换。
+const aiImageScenes = [
+  { key: "sports", label: "校园足球训练", category: "体育", idea: "周末在西操场进行足球训练，队员分组对抗，场边有教练指导。" },
+  { key: "art", label: "校园影像创作", category: "艺术", idea: "同学们在校园里拍摄纪录片，举着相机取景并采访路过的同学。" },
+  { key: "tech", label: "机器人搭建", category: "科技", idea: "在创客教室搭建机器人，桌面散落主控板、传感器和结构零件。" },
+  { key: "humanities", label: "读书分享会", category: "人文", idea: "在图书馆围坐分享读书心得，桌上摊开书本与手写笔记。" },
+];
+
+const matchAiImageScene = (file) => {
+  const name = (file?.name || "").toLowerCase();
+  if (/足球|篮球|运动|排球|sport|ball|game/.test(name)) return aiImageScenes[0];
+  if (/摄影|相机|照片|photo|camera|film|video|影像/.test(name)) return aiImageScenes[1];
+  if (/机器人|robot|科技|tech|编程|code/.test(name)) return aiImageScenes[2];
+  if (/书|读书|阅读|book|read|分享/.test(name)) return aiImageScenes[3];
+  return aiImageScenes[(file?.size || 0) % aiImageScenes.length];
+};
+
 const buildAiDraft = (idea, answers) => {
+  const ideaScenario = matchAiScenario(idea);
+  const chosenClub = answers.direction || "";
+  const chosenCategory = aiIdeaCategoryOf(chosenClub);
+  const template = chosenCategory ? aiIdeaTemplates[chosenCategory] : null;
+
+  // 已写想法时按想法识别；否则按选中的具体社团细项生成对应内容。
+  if (!ideaScenario && template) {
+    return {
+      name: `${chosenClub}社`,
+      names: [`${chosenClub}社`],
+      category: chosenCategory,
+      inferredCategory: chosenCategory,
+      categoryReason: `你选择了「${chosenClub}」，属于${chosenCategory}类社团。`,
+      capacity: template.capacity,
+      cover: template.cover,
+      summary: `${aiPurposeIntro[answers.purpose] || ""}${template.summary(chosenClub)}`,
+      recruitment: template.recruitment(chosenClub),
+      venueNote: template.venueNote,
+      plan: `${aiOutcomeIntro[answers.outcome] || ""}${template.plan(chosenClub)}`,
+    };
+  }
+
   // 想法的匹配优先级高于方向选择；都没命中时才落到人文类。
   const scenario =
-    matchAiScenario(idea) ||
-    matchAiScenario(answers.direction) ||
+    ideaScenario ||
+    matchAiScenario(chosenClub) ||
     aiScenarios.humanities;
   return {
     name: scenario.names[0],
@@ -3690,6 +2770,7 @@ const buildAiDraft = (idea, answers) => {
     inferredCategory: scenario.category,
     categoryReason: scenario.categoryReason,
     capacity: scenario.capacity,
+    cover: scenario.cover,
     summary: `${aiPurposeIntro[answers.purpose] || ""}${scenario.summary}`,
     recruitment: scenario.recruitment,
     venueNote: scenario.venueNote,
@@ -3701,171 +2782,70 @@ const aiDraftFields = [
   { key: "name", label: "社团名称" },
   { key: "category", label: "社团类别" },
   { key: "capacity", label: "计划人数上限" },
+  { key: "cover", label: "社团封面" },
   { key: "summary", label: "社团简介" },
   { key: "recruitment", label: "招新说明" },
   { key: "venueNote", label: "场地说明" },
   { key: "plan", label: "活动计划" },
 ];
 
-// 生成后的对话式补充：用关键词把用户的话落到对应字段，原型内不接真实模型。
-const aiRefineCategoryRules = [
-  { category: "科技", test: /机器人|编程|创客|无人机|人工智能|电子|科技|工程/ },
-  { category: "艺术", test: /纪录片|摄影|拍摄|剪辑|电影|影像|绘画|美术|戏剧|音乐|合唱|艺术|设计/ },
-  { category: "体育", test: /足球|篮球|排球|羽毛球|乒乓|跑步|体育|运动|健身|训练/ },
-  { category: "人文", test: /阅读|读书|共读|讨论|辩论|历史|哲学|人文|写作|思辨/ },
-];
-
-// 长文本字段的字数上限，与表单保持一致。
-const AI_TEXT_LIMIT = 200;
-
-// 把口语化补充整理成书面表达：去掉语气词和多余停顿。
-const polishSupplement = (raw) => {
-  let text = String(raw || "").trim().replace(/\s+/g, " ");
-  text = text.replace(/^(我觉得|我感觉|我想|我们想|其实|然后|另外|还有|对了|就是)+/, "");
-  text = text.replace(/(的话|吧|啊|呀|呢|嘛|哦|哈)/g, "");
-  text = text.replace(/^(想让|想要|想)/, "希望");
-  text = text.replace(/大家一起玩/g, "一起参与");
-  text = text.replace(/多办点|多搞点|多弄点/g, "多组织");
-  text = text.replace(/[。；;，,、\s]+$/, "");
-  text = text.replace(/[，,]{2,}/g, "，");
-  return text.trim();
-};
-
-const chineseNumberMap = { 一: "1", 两: "2", 二: "2", 三: "3", 四: "4", 五: "5", 六: "6", 七: "7", 八: "8", 九: "9", 十: "10" };
-
-// 润色后并入原文；超过 200 字时逐级压缩，优先保留关键信息。
-const appendWithinLimit = (base, extra) => {
-  const head = String(base || "").replace(/[。；;]$/, "");
-  const tail = polishSupplement(extra);
-  const combine = (left, right) => (left ? `${left}；${right}。` : `${right}。`);
-  if (!tail) return { text: base, compressed: false };
-
-  if (combine(head, tail).length <= AI_TEXT_LIMIT) {
-    return { text: combine(head, tail), compressed: false };
-  }
-
-  const clauses = tail.split(/[，,；;]/).map((item) => item.trim()).filter(Boolean);
-  let shortened = clauses.join("，");
-  while (clauses.length > 1 && combine(head, shortened).length > AI_TEXT_LIMIT) {
-    clauses.pop();
-    shortened = clauses.join("，");
-  }
-  if (combine(head, shortened).length <= AI_TEXT_LIMIT) {
-    return { text: combine(head, shortened), compressed: true };
-  }
-
-  // 原文本身已接近上限：按句压缩原文，保留补充的关键句。
-  const sentences = head.split("。").map((item) => item.trim()).filter(Boolean);
-  let kept = sentences.join("。");
-  while (sentences.length > 1 && combine(kept, shortened).length > AI_TEXT_LIMIT) {
-    sentences.pop();
-    kept = sentences.join("。");
-  }
-  let result = combine(kept, shortened);
-  if (result.length > AI_TEXT_LIMIT) {
-    result = `${result.slice(0, AI_TEXT_LIMIT - 1)}…`;
-  }
-  return { text: result, compressed: true };
-};
-
-const refineAiDraft = (current, text) => {
-  const next = { ...current };
-  const keys = [];
-  const notes = [];
-  const source = text.trim();
-
-  // 已经被解析成结构化字段的内容，不再重复放进长文本。
-  let remainder = source;
-  const consume = (fragment) => {
-    if (fragment) remainder = remainder.replace(fragment, "");
-  };
-
-  const capacityMatch = source.match(/(\d{1,3})\s*(?:人|名)/);
-  if (capacityMatch) {
-    next.capacity = capacityMatch[1];
-    next.venueNote = next.venueNote.replace(/约\s*\d+\s*人/, `约 ${capacityMatch[1]} 人`);
-    keys.push("capacity");
-    notes.push(`人数上限为 ${capacityMatch[1]} 人`);
-    consume(capacityMatch[0]);
-  }
-
-  // 兼容「每周活动两次」「一周两次」等口语说法。
-  const freqMatch = source.match(/(?:每|一)(周|两周|月|学期)[^，,。；;]{0,6}?([一二两三四五六七八九十\d]+)\s*次/);
-  if (freqMatch) {
-    const unit = { 周: "每周", 两周: "每两周", 月: "每月", 学期: "每学期" }[freqMatch[1]];
-    const times = `${chineseNumberMap[freqMatch[2]] || freqMatch[2]} 次`;
-    next.venueNote = next.venueNote.replace(/^(每周|每两周|每月|每学期)[^，,]*/, `${unit}${times}`);
-    keys.push("venueNote");
-    notes.push(`活动频率为 ${unit} ${times}`);
-    consume(freqMatch[0]);
-  }
-
-  if (/改成|改为|归为|归到|算作|类别|属于/.test(source)) {
-    const rule = aiRefineCategoryRules.find((item) => item.test.test(source));
-    if (rule && rule.category !== next.category) {
-      next.category = rule.category;
-      keys.push("category");
-      notes.push(`类别调整为「${rule.category}」`);
-      consume(source.match(/(?:改成|改为|归为|归到|算作|属于)[^，,。；;]*/)?.[0] || "");
-      remainder = remainder.replace(/(?:类别|类型)[^，,。；;]*/g, "");
-    }
-  }
-
-  const nameMatch =
-    source.match(/[「“"]([^」”"]{2,12})[」”"]/) ||
-    source.match(/(?:名字叫|名称叫|就叫|名为)\s*([^\s，,。；;、]{2,12})/);
-  if (nameMatch) {
-    const newName = nameMatch[1].trim();
-    next.name = newName;
-    next.names = [newName, ...next.names.filter((item) => item !== newName)].slice(0, 3);
-    keys.push("name");
-    notes.push(`名称改为「${newName}」`);
-    consume(nameMatch[0]);
-  }
-
-  remainder = remainder.replace(/^[，,；;、\s]+|[，,；;、\s]+$/g, "");
-  const wantsRecruit = /招新|欢迎|零基础|报名|门槛|新手/.test(remainder);
-  const wantsPlan = /活动|计划|学期末|比赛|展示|成果|安排/.test(remainder);
-  if (wantsRecruit) {
-    const merged = appendWithinLimit(next.recruitment, remainder);
-    next.recruitment = merged.text;
-    keys.push("recruitment");
-    notes.push(merged.compressed ? "润色后补充到招新说明（已压缩到 200 字内）" : "润色后补充到招新说明");
-  } else if (wantsPlan) {
-    const merged = appendWithinLimit(next.plan, remainder);
-    next.plan = merged.text;
-    keys.push("plan");
-    notes.push(merged.compressed ? "润色后补充到活动计划（已压缩到 200 字内）" : "润色后补充到活动计划");
-  } else if (notes.length === 0 && remainder) {
-    const merged = appendWithinLimit(next.summary, remainder);
-    next.summary = merged.text;
-    keys.push("summary");
-    notes.push(merged.compressed ? "润色后补充到社团简介（已压缩到 200 字内）" : "润色后补充到社团简介");
-  }
-
-  return {
-    draft: next,
-    keys: [...new Set(keys)],
-    reply: notes.length ? `已更新：${notes.join("，")}。` : "这句我先记下了，可以再说得具体一些。",
-  };
-};
-
 function AiDeclarationDrawer({ open = true, seedIdea = null, onClose, onApply }) {
   const [stage, setStage] = useState("idle");
   const [idea, setIdea] = useState(() => seedIdea?.text || "");
   const [answers, setAnswers] = useState({});
   const [pending, setPending] = useState(null);
-  const [draft, setDraft] = useState(null);
   const [progress, setProgress] = useState(0);
   const [typed, setTyped] = useState("");
-  const [refineText, setRefineText] = useState("");
-  const [refineLog, setRefineLog] = useState([]);
+  const [ideaBatch, setIdeaBatch] = useState(0);
   const [questionsExpanded, setQuestionsExpanded] = useState(false);
+  const [photo, setPhoto] = useState(null); // 上传的活动照片：{ url, name, scene }
+  const [recognizing, setRecognizing] = useState(false);
+  const photoInputRef = useRef(null);
+  const recognizeTimer = useRef(null);
 
   const answersComplete = Boolean(answers.purpose && answers.direction && answers.outcome);
   const canGenerate = idea.trim().length >= 12 || answersComplete;
   const ideaHasContent = idea.trim().length >= 12;
   const showQuestions = !ideaHasContent || questionsExpanded;
+  // 方案 A：不展示类别，直接给具体方向；每次 6 项，循环取用实现「换一批」。
+  const ideaItems = Array.from({ length: AI_IDEA_BATCH_SIZE }, (_, index) =>
+    aiDirectionPool[(ideaBatch * AI_IDEA_BATCH_SIZE + index) % aiDirectionPool.length]);
+
+  const chooseDirection = (label) => {
+    setAnswers((previous) => ({ ...previous, direction: label }));
+  };
+  const choosePurpose = (label) => {
+    setAnswers((previous) => ({ ...previous, purpose: label }));
+  };
+
+  const clearPhoto = () => {
+    if (recognizeTimer.current) window.clearTimeout(recognizeTimer.current);
+    setRecognizing(false);
+    setPhoto((previous) => {
+      if (previous?.url) URL.revokeObjectURL(previous.url);
+      return null;
+    });
+  };
+
+  // 上传照片后模拟识别：识别完成即按识别到的活动类型生成草稿并回填表单。
+  const pickPhoto = (file) => {
+    if (!file) return;
+    const scene = matchAiImageScene(file);
+    const url = URL.createObjectURL(file);
+    setPhoto((previous) => {
+      if (previous?.url) URL.revokeObjectURL(previous.url);
+      return { url, name: file.name, scene };
+    });
+    setRecognizing(true);
+    if (recognizeTimer.current) window.clearTimeout(recognizeTimer.current);
+    recognizeTimer.current = window.setTimeout(() => {
+      setRecognizing(false);
+      setPending(buildAiDraft(scene.idea, answers));
+      setProgress(0);
+      setTyped("");
+      setStage("generating");
+    }, 1400);
+  };
 
   // 从入口的示例气泡进入时，直接填入想法并清空上一轮会话。
   useEffect(() => {
@@ -3873,15 +2853,19 @@ function AiDeclarationDrawer({ open = true, seedIdea = null, onClose, onApply })
     setIdea(seedIdea.text);
     setAnswers({});
     setPending(null);
-    setDraft(null);
     setTyped("");
-    setRefineText("");
-    setRefineLog([]);
     setProgress(0);
     setStage("idle");
+    setIdeaBatch(0);
+    clearPhoto();
   }, [seedIdea]);
 
-  // 生成完成后直接回填表单，抽屉只保留补充对话。
+  // 抽屉卸载时清理识别计时器，避免识别结果落到已关闭的会话里。
+  useEffect(() => () => {
+    if (recognizeTimer.current) window.clearTimeout(recognizeTimer.current);
+  }, []);
+
+  // 生成完成后直接回填表单。
   const applyRef = useRef(onApply);
   useEffect(() => {
     applyRef.current = onApply;
@@ -3930,9 +2914,8 @@ function AiDeclarationDrawer({ open = true, seedIdea = null, onClose, onApply })
       if (index >= full.length) {
         clearInterval(typer);
         doneTimer = setTimeout(() => {
-          setDraft(pending);
           pushToForm(pending);
-          setStage("preview");
+          onClose();
         }, 420);
       }
     }, 24);
@@ -3943,28 +2926,10 @@ function AiDeclarationDrawer({ open = true, seedIdea = null, onClose, onApply })
   }, [stage, progress, pending]);
 
   const startGenerate = () => {
-    setRefineText("");
-    setRefineLog([]);
     setPending(buildAiDraft(idea, answers));
     setProgress(0);
     setTyped("");
     setStage("generating");
-  };
-
-  const sendRefine = () => {
-    const text = refineText.trim();
-    if (!text || !draft) return;
-    const result = refineAiDraft(draft, text);
-    const stamp = Date.now();
-    setDraft(result.draft);
-    // 补充说明改到的内容同样即时同步到表单。
-    pushToForm(result.draft);
-    setRefineLog((previous) => [
-      ...previous,
-      { id: `u-${stamp}`, role: "user", text },
-      { id: `a-${stamp}`, role: "ai", text: result.reply },
-    ]);
-    setRefineText("");
   };
 
   if (!open) return null;
@@ -3988,20 +2953,52 @@ function AiDeclarationDrawer({ open = true, seedIdea = null, onClose, onApply })
         <div className="ai-drawer-body">
           {stage === "idle" && (
             <div className="ai-idea">
-              <label className="ai-drawer-label" htmlFor="ai-idea-input">用一句话描述你想创建的社团</label>
-              <textarea
-                id="ai-idea-input"
-                value={idea}
-                onChange={(event) => setIdea(event.target.value)}
-                rows={4}
-                placeholder="例如：想成立一个足球兴趣社团，每周训练一次，办年级友谊赛，零基础也欢迎，大概 30 人。"
-              />
-              <div className="ai-voice-row">
-                <button type="button" className="ai-voice-button" title="语音输入">
-                  <Microphone size={15} weight="fill" /> 语音输入
-                </button>
-                <span className="ai-voice-hint">点击按钮后说话，内容会自动转成文字</span>
+              <div className="ai-idea-head">
+                <label className="ai-drawer-label" htmlFor="ai-idea-input">用一句话描述你想创建的社团</label>
+                {photo ? (
+                  <div className={`ai-photo-chip ${recognizing ? "is-scanning" : ""}`}>
+                    <button
+                      type="button"
+                      className="ai-photo-chip-main"
+                      title="换一张照片"
+                      onClick={() => photoInputRef.current?.click()}
+                    >
+                      <img src={photo.url} alt="活动照片" />
+                      <span>{recognizing ? "识别中…" : photo.scene.label}</span>
+                    </button>
+                    <button type="button" className="ai-photo-chip-remove" onClick={clearPhoto} aria-label="移除照片">
+                      <X size={11} weight="bold" />
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" className="ai-photo-trigger" onClick={() => photoInputRef.current?.click()}>
+                    <Sparkle size={13} weight="fill" /> 照片识别
+                  </button>
+                )}
               </div>
+              <div className="ai-idea-input">
+                <textarea
+                  id="ai-idea-input"
+                  value={idea}
+                  onChange={(event) => setIdea(event.target.value)}
+                  rows={4}
+                  placeholder="例如：想成立一个足球兴趣社团，每周训练一次，办年级友谊赛，零基础也欢迎，大概 30 人。"
+                />
+                <button type="button" className="ai-mic-button" title="语音输入" aria-label="语音输入">
+                  <Microphone size={15} weight="fill" />
+                </button>
+              </div>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/*"
+                className="ai-photo-input"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  pickPhoto(file);
+                }}
+              />
               <div className="ai-inline-questions">
                 {showQuestions ? (
                   <>
@@ -4013,51 +3010,84 @@ function AiDeclarationDrawer({ open = true, seedIdea = null, onClose, onApply })
                         </button>
                       )}
                     </div>
-                <div className="ai-question">
-                  <span className="ai-question-title"><b className="ai-question-index">1</b>为什么想创办这个社团？</span>
-                  <div className="ai-question-options">
-                    {aiPurposeOptions.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`ai-option ${answers.purpose === option ? "active" : ""}`}
-                        onClick={() => setAnswers((previous) => ({ ...previous, purpose: option }))}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="ai-question">
-                  <span className="ai-question-title"><b className="ai-question-index">2</b>你希望它主要围绕什么方向？</span>
-                  <div className="ai-question-options">
-                    {aiDirectionOptions.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`ai-option ${answers.direction === option ? "active" : ""}`}
-                        onClick={() => setAnswers((previous) => ({ ...previous, direction: option }))}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="ai-question">
-                  <span className="ai-question-title"><b className="ai-question-index">3</b>成立后最想先做成的一件事？</span>
-                  <div className="ai-question-options">
-                    {aiOutcomeOptions.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`ai-option ${answers.outcome === option ? "active" : ""}`}
-                        onClick={() => setAnswers((previous) => ({ ...previous, outcome: option }))}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                    <div className="ai-q-item">
+                      <div className="ai-q-head">
+                        <div className="ai-q-head-main">
+                          <span className={`ai-q-index ${answers.direction ? "is-done" : ""}`}>
+                            {answers.direction ? <CheckCircle size={17} weight="fill" /> : 1}
+                          </span>
+                          <span className="ai-question-title">你希望它是什么社团？</span>
+                        </div>
+                        <button type="button" className="ai-idea-refresh" onClick={() => setIdeaBatch((value) => value + 1)}>
+                          <ArrowClockwise size={13} /> 换一批
+                        </button>
+                      </div>
+                      <div className="ai-q-body">
+                        <div className="ai-question-options">
+                          {ideaItems.map((option) => (
+                            <button
+                              key={option}
+                              type="button"
+                              className={`ai-option ${answers.direction === option ? "active" : ""}`}
+                              onClick={() => chooseDirection(option)}
+                            >
+                              {option}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="ai-q-item">
+                      <div className="ai-q-head">
+                        <div className="ai-q-head-main">
+                          <span className={`ai-q-index ${answers.purpose ? "is-done" : ""}`}>
+                            {answers.purpose ? <CheckCircle size={17} weight="fill" /> : 2}
+                          </span>
+                          <span className="ai-question-title">为什么想创办这个社团？</span>
+                        </div>
+                      </div>
+                      <div className="ai-q-body">
+                        <div className="ai-question-options">
+                          {aiPurposeOptions.map((option) => (
+                            <button
+                              key={option}
+                              type="button"
+                              className={`ai-option ${answers.purpose === option ? "active" : ""}`}
+                              onClick={() => choosePurpose(option)}
+                            >
+                              {option}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="ai-q-item">
+                      <div className="ai-q-head">
+                        <div className="ai-q-head-main">
+                          <span className={`ai-q-index ${answers.outcome ? "is-done" : ""}`}>
+                            {answers.outcome ? <CheckCircle size={17} weight="fill" /> : 3}
+                          </span>
+                          <span className="ai-question-title">成立后最想做成的一件事？</span>
+                        </div>
+                      </div>
+                      <div className="ai-q-body">
+                        <div className="ai-question-options">
+                          {aiOutcomeOptions.map((option) => (
+                            <button
+                              key={option}
+                              type="button"
+                              className={`ai-option ${answers.outcome === option ? "active" : ""}`}
+                              onClick={() => setAnswers((previous) => ({ ...previous, outcome: option }))}
+                            >
+                              {option}
+                            </button>
+                          ))}
+                        </div>
+                        <p className="ai-q-hint">选好后可点下方「生成草稿」</p>
+                      </div>
+                    </div>
                   </>
                 ) : (
                   <button type="button" className="ai-inline-toggle" onClick={() => setQuestionsExpanded(true)}>
@@ -4096,59 +3126,8 @@ function AiDeclarationDrawer({ open = true, seedIdea = null, onClose, onApply })
           {stage === "error" && (
             <div className="ai-error-state">
               <span className="ai-error-icon"><WarningCircle size={22} weight="fill" /></span>
-              <h3>这次没有生成成功</h3>
-              <p>可能是网络波动，或描述内容过长。可以重试一次，也可以先自己填写，不影响正常提交。</p>
-            </div>
-          )}
-
-          {stage === "preview" && draft && (
-            <div className="ai-preview">
-              <div className="ai-filled">
-                <span className="ai-filled-icon"><CheckCircle size={18} weight="fill" /></span>
-                <div>
-                  <strong>已填入申报表单</strong>
-                  <p>名称、类别、人数、简介、招新说明、场地说明与活动计划已回填，可直接在左侧表单里修改。</p>
-                </div>
-              </div>
-              <div className="ai-refine">
-                <div className="ai-refine-head">
-                  <ChatCircleDots size={15} weight="fill" /> 还想补充？直接说，我来改
-                </div>
-                {refineLog.length > 0 && (
-                  <div className="ai-refine-log">
-                    {refineLog.map((entry) => (
-                      <div key={entry.id} className={`ai-refine-msg is-${entry.role}`}>
-                        {entry.text}
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <div className="ai-refine-input">
-                  <input
-                    value={refineText}
-                    onChange={(event) => setRefineText(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        sendRefine();
-                      }
-                    }}
-                    placeholder="例如：人数改成 30 人、每周活动两次、名字叫光影纪录社"
-                    aria-label="补充说明"
-                  />
-                  <button
-                    type="button"
-                    className="ai-refine-send"
-                    disabled={!refineText.trim()}
-                    onClick={sendRefine}
-                    aria-label="发送补充"
-                  >
-                    <PaperPlaneTilt size={16} weight="fill" />
-                  </button>
-                </div>
-                <p className="ai-refine-hint">补充后会自动同步到表单，被改动的内容随时生效。</p>
-              </div>
-              <p className="ai-preview-note"><Info size={14} /> AI 生成内容仅作参考，提交前请逐项核对。</p>
+              <h3>刚刚开小差了</h3>
+              <p>再试一次吧。</p>
             </div>
           )}
         </div>
@@ -4156,7 +3135,7 @@ function AiDeclarationDrawer({ open = true, seedIdea = null, onClose, onApply })
         <footer className="ai-drawer-foot">
           {stage === "idle" && (
             <div className="ai-foot-idle">
-              {!canGenerate && <p className="ai-foot-tip">写上几句，或回答下面三个问题</p>}
+              {!canGenerate && <p className="ai-foot-tip">说个大概就行，细节交给 AI 补全</p>}
               <div className="ai-foot-actions">
                 <button type="button" className="secondary" onClick={onClose}>取消</button>
                 <button type="button" className="primary" disabled={!canGenerate} onClick={startGenerate}>
@@ -4169,15 +3148,7 @@ function AiDeclarationDrawer({ open = true, seedIdea = null, onClose, onApply })
           {stage === "error" && (
             <>
               <button type="button" className="secondary" onClick={onClose}>先自己填写</button>
-              <button type="button" className="primary" onClick={startGenerate}>重试生成</button>
-            </>
-          )}
-          {stage === "preview" && (
-            <>
-              <button type="button" className="secondary" onClick={startGenerate}>
-                <ArrowClockwise size={15} /> 重新生成
-              </button>
-              <button type="button" className="primary" onClick={onClose}>完成</button>
+              <button type="button" className="primary" onClick={startGenerate}>重新生成</button>
             </>
           )}
         </footer>
@@ -4196,7 +3167,7 @@ function DeclarationForm({ draft, mode = "create", showLeaderContactToStudents, 
     summary: "",
     recruitment: "",
     capacity: "",
-    contact: "138 0000 9218",
+    contact: "",
     venue: "",
     venueNote: "",
     poster: "",
@@ -4208,12 +3179,11 @@ function DeclarationForm({ draft, mode = "create", showLeaderContactToStudents, 
   const [aiUsed, setAiUsed] = useState(false);
   const [aiApplied, setAiApplied] = useState(false);
   const [aiSubmitOpen, setAiSubmitOpen] = useState(false);
-  const [aiUndo, setAiUndo] = useState(null);
   const [aiSeed, setAiSeed] = useState(null);
+  // 已用过 AI 后再次进入时重置抽屉，直接回到首次进入的输入页。
+  const [aiRestartStamp, setAiRestartStamp] = useState(0);
   const [formError, setFormError] = useState("");
   const update = (key, value) => {
-    // 用户手动改动后，本次 AI 填充的撤销入口即失效，避免回退掉自己的修改。
-    setAiUndo(null);
     setFormError("");
     setForm((previous) => ({ ...previous, [key]: value }));
   };
@@ -4267,7 +3237,6 @@ function DeclarationForm({ draft, mode = "create", showLeaderContactToStudents, 
   };
 
   const applyAiFields = (payload, options = {}) => {
-    const snapshot = form;
     setForm((previous) => {
       const next = { ...previous, ...payload };
       // 类别变更时同步默认封面，避免「类别是科技、封面是人文」的不一致；自定义封面不动。
@@ -4281,23 +3250,7 @@ function DeclarationForm({ draft, mode = "create", showLeaderContactToStudents, 
     });
     setAiUsed(true);
     setAiApplied(true);
-    setAiUndo({ form: snapshot, used: aiUsed });
     if (options.close !== false) setAiOpen(false);
-  };
-
-  const undoAiApply = () => {
-    if (!aiUndo) return;
-    setForm(aiUndo.form);
-    setAiUsed(aiUndo.used);
-    setAiUndo(null);
-    setAiApplied(false);
-    setFormError("");
-  };
-
-  // 从示例气泡进入：预填想法并重新开始一轮草稿。
-  const startAiWithIdea = (text) => {
-    setAiSeed({ text, stamp: Date.now() });
-    setAiOpen(true);
   };
 
   return (
@@ -4320,13 +3273,7 @@ function DeclarationForm({ draft, mode = "create", showLeaderContactToStudents, 
             <div className="ai-applied-notice">
               <CheckCircle size={16} weight="fill" />
               <span>已把 AI 生成的内容填入表单，请逐项核对；招新海报仍需自行上传。</span>
-              <button type="button" className="ai-continue-button" onClick={() => setAiOpen(true)}>
-                <ChatCircleDots size={14} /> 继续补充
-              </button>
-              {aiUndo && (
-                <button type="button" className="ai-undo-button" onClick={undoAiApply}>撤销</button>
-              )}
-              <button type="button" className="ai-notice-close" onClick={() => { setAiApplied(false); setAiUndo(null); }} aria-label="关闭提示">
+              <button type="button" className="ai-notice-close" onClick={() => setAiApplied(false)} aria-label="关闭提示">
                 <X size={14} />
               </button>
             </div>
@@ -4428,7 +3375,7 @@ function DeclarationForm({ draft, mode = "create", showLeaderContactToStudents, 
                   </label>
                 </div>
                 <div className="cover-selector-tip">
-                  支持 PNG，JPG，JPEG，单个文件不得超过2MB，最多上传1个文件。
+                  建议正方形图片，支持 PNG/JPG/JPEG，单文件 ≤2MB，最多 1 个。
                 </div>
               </div>
 
@@ -4498,15 +3445,18 @@ function DeclarationForm({ draft, mode = "create", showLeaderContactToStudents, 
                 <span className="ai-entry-badge">AI 助手</span>
               </div>
               <h3>不知道从哪写起？</h3>
-              <p>把想法说给 AI，帮你起一份完整草稿，确认无误后再填进表单。</p>
-              <div className="ai-entry-bubbles">
-                {["想办个足球社", "或者拍纪录片"].map((text) => (
-                  <button key={text} type="button" className="ai-entry-bubble" onClick={() => startAiWithIdea(text)}>
-                    “{text}”
-                  </button>
-                ))}
-              </div>
-              <button type="button" className="ai-entry-button" onClick={() => setAiOpen(true)}>
+              <p>把想法说给 AI，帮你起一份申报草稿。</p>
+              <button
+                type="button"
+                className="ai-entry-button"
+                onClick={() => {
+                  if (aiUsed) {
+                    setAiSeed(null);
+                    setAiRestartStamp((value) => value + 1);
+                  }
+                  setAiOpen(true);
+                }}
+              >
                 <Sparkle size={16} weight="fill" /> {aiUsed ? "继续调整草稿" : "AI 帮我起稿"}
               </button>
             </section>
@@ -4515,7 +3465,7 @@ function DeclarationForm({ draft, mode = "create", showLeaderContactToStudents, 
       </div>
       {mode === "create" && (
         <AiDeclarationDrawer
-          key={aiSeed ? aiSeed.stamp : "ai-drawer"}
+          key={`${aiSeed ? aiSeed.stamp : "ai-drawer"}-${aiRestartStamp}`}
           open={aiOpen}
           seedIdea={aiSeed}
           onClose={() => setAiOpen(false)}
@@ -10396,7 +9346,7 @@ const reportAttendance = {
 
 const reportCreditApplications = {
   football: { hours: 6, status: "approved" },
-  drama: { hours: 6, status: "approved" },
+  drama: { hours: 7, status: "approved" },
 };
 
 // 成员学分规则：满 6 学时得 3 学分，每超 1 学时加 1 学分，封顶 6 学分。
@@ -10554,8 +9504,8 @@ function buildReportData() {
   const leaderAttendanceRate = 86;
   // 社长运营学时按已开展活动每场 4 学时计（个人口径，不按全社人次折算）
   const leaderHours = leaderHeld * 4;
-  // 社长运营社团同样计入个人学时：已认定部分按 40% 示意
-  const leaderApprovedHours = Math.round(leaderHours * 0.4);
+  // 社长运营社团同样计入个人学时：原型示意已核定 20 学时
+  const leaderApprovedHours = Math.min(leaderHours, 20);
   const leaderCredits = reportCredits(leaderApprovedHours);
   const totalHours = totals.hoursEligible + (leaderClub ? leaderHours : 0);
   const totalApprovedHours = totals.hoursApproved + (leaderClub ? leaderApprovedHours : 0);
@@ -10830,11 +9780,11 @@ function ReportPage() {
             <p className="report-cert-name">赵子易</p>
             {leaderClub && (
               <p className="report-cert-leader">
-                作为 <em>{leaderClub.name}</em> 社长，管理 <em>{leaderMembers}</em> 名成员、组织 <em>{leaderEvents.length}</em> 场活动，申请 <em>{leaderHours}</em> 学时，其中 <em>{leaderApprovedHours}</em> 学时已核定，认定 <em>{leaderCredits}</em> 学分。
+                作为 <em>{leaderClub.name}</em> 社长，管理 <em>{leaderMembers}</em> 名成员、组织 <em>{leaderEvents.length}</em> 场活动，已核定 <em>{leaderApprovedHours}</em> 学时，获得 <em>{leaderCredits}</em> 学分。
               </p>
             )}
             <p className="report-cert-body">
-              本学期参与 <em>{totals.clubs}</em> 个社团，完成 <em>{attended}</em> 场活动出勤，分享 <em>{totals.shares}</em> 条活动瞬间，累计 <em>{totals.hoursEligible}</em> 学时，其中 <em>{totals.hoursApproved}</em> 学时已核定，认定 <em>{creditsEarned}</em> 学分。
+              本学期参与 <em>{totals.clubs}</em> 个社团，完成 <em>{attended}</em> 场活动出勤，分享 <em>{totals.shares}</em> 条活动瞬间，已核定 <em>{totals.hoursApproved}</em> 学时，获得 <em>{creditsEarned}</em> 学分。
             </p>
             <div className="report-cert-foot">
               <div className="report-cert-seal" aria-hidden="true">
@@ -10845,9 +9795,9 @@ function ReportPage() {
             </div>
           </div>
           <div className="report-cert-stub">
-            <span className="report-cert-stub-label">{leaderClub ? "本学期已核定（含社长运营）" : "本学期已核定"}</span>
-            <strong className="report-cert-total">{totalHours}<em>学时</em></strong>
-            <span className="report-cert-credit">认定 {totalCredits} 学分</span>
+            <span className="report-cert-stub-label">本学期已核定</span>
+            <strong className="report-cert-total">{totalApprovedHours}<em>学时</em></strong>
+            <span className="report-cert-credit">获得 {totalCredits} 学分</span>
           </div>
         </div>
       </ReportSection>
@@ -10866,142 +9816,6 @@ function ReportPage() {
         </div>
       </section>
     </div>
-  );
-}
-
-function XiaoGuoDrawer({ context, messages, typing, draft, onDraftChange, onSend, onClose, onAction, bodyRef }) {
-  const latest = messages[messages.length - 1];
-  const showFollowUps = !typing && messages.length > 0 && latest?.role === "bot" && latest.followUps?.length > 0;
-  const avatar = <img className="xg-ip" src="assets/xiaoguo-ip.jpg" alt="" aria-hidden="true" />;
-  const panelRef = useRef(null);
-
-  // 无遮罩：点抽屉外部关闭，但点小果入口本身不关闭（避免和展开动作互相打断）
-  useEffect(() => {
-    const onPointerDown = (event) => {
-      const panel = panelRef.current;
-      if (!panel || panel.contains(event.target)) return;
-      if (event.target.closest?.(".xg-fab")) return;
-      onClose();
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [onClose]);
-
-  return (
-    <aside
-      ref={panelRef}
-      className="side-drawer xg-drawer"
-      role="dialog"
-      aria-modal="false"
-      aria-label={`小果，${context.role}`}
-    >
-        <header className="xg-head">
-          <span className="xg-avatar" aria-hidden="true">{avatar}</span>
-          <div className="xg-title">
-            <strong>小果</strong>
-            <span>{context.role}</span>
-          </div>
-          <button type="button" className="xg-close" onClick={onClose} aria-label="关闭小果">
-            <X size={15} weight="bold" />
-          </button>
-        </header>
-
-        <p className="xg-context">
-          <Info size={13} weight="bold" />
-          正在基于：{context.label}
-        </p>
-
-        <div className="xg-body" ref={bodyRef}>
-          {messages.length === 0 && (
-            <>
-              <div className="xg-msg is-bot">
-                <span className="xg-avatar is-small" aria-hidden="true">{avatar}</span>
-                <div className="xg-bubble">
-                  <p className="xg-lead">{context.welcome}</p>
-                  <p className="xg-hint">回答会标明数据来源，需要时可以直接去对应页面。</p>
-                </div>
-              </div>
-              <div className="xg-suggestions">
-                <span className="xg-suggestions-label">你可以这样问</span>
-                {context.questions.slice(0, 3).map((question) => (
-                  <button type="button" key={question} className="xg-chip" onClick={() => onSend(question)}>{question}</button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {messages.map((message) => (
-            message.role === "user" ? (
-              <div className="xg-msg is-user" key={message.id}>
-                <div className="xg-bubble is-user">{message.text}</div>
-              </div>
-            ) : (
-              <div className="xg-msg is-bot" key={message.id}>
-                <span className="xg-avatar is-small" aria-hidden="true">{avatar}</span>
-                <div className="xg-bubble">
-                  <strong className="xg-answer-title">{message.title}</strong>
-                  {message.rows?.length > 0 && (
-                    <dl className="xg-points">
-                      {message.rows.map((row) => (
-                        <div className="xg-point" key={`${message.id}-${row.label}`}>
-                          <dt>{row.label}</dt>
-                          <dd>{row.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
-                  {message.paragraphs?.map((text) => <p className="xg-line" key={text}>{text}</p>)}
-                  {message.note ? <p className="xg-source">{message.note}</p> : null}
-                  {message.actions?.length > 0 && (
-                    <div className="xg-actions">
-                      {message.actions.map((action) => (
-                        <button type="button" key={action.label} className="xg-action" onClick={() => onAction(action)}>
-                          {action.label}
-                          <CaretRight size={12} weight="bold" />
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )
-          ))}
-
-          {typing && (
-            <div className="xg-msg is-bot">
-              <span className="xg-avatar is-small" aria-hidden="true">{avatar}</span>
-              <div className="xg-bubble xg-typing" aria-label="小果正在组织回答"><i /><i /><i /></div>
-            </div>
-          )}
-        </div>
-
-        {showFollowUps && (
-          <div className="xg-followups">
-            {latest.followUps.slice(0, 3).map((question) => (
-              <button type="button" key={question} className="xg-chip is-quiet" onClick={() => onSend(question)}>{question}</button>
-            ))}
-          </div>
-        )}
-
-        <form
-          className="xg-foot"
-          onSubmit={(event) => {
-            event.preventDefault();
-            onSend();
-          }}
-        >
-          <input
-            className="xg-input"
-            value={draft}
-            onChange={(event) => onDraftChange(event.target.value)}
-            placeholder={context.placeholder}
-            aria-label="向小果提问"
-          />
-          <button type="submit" className="xg-send" disabled={!draft.trim() || typing} aria-label="发送">
-            <PaperPlaneTilt size={15} weight="fill" />
-          </button>
-        </form>
-    </aside>
   );
 }
 
