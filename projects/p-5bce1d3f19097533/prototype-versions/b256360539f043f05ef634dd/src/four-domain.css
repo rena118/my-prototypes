@@ -449,6 +449,7 @@
   white-space: nowrap;
 }
 .gcard{
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -1517,6 +1518,27 @@ body.moment-viewer-open{ overflow: hidden; }
   font-size: 11.5px;
   line-height: 1.5;
 }
+.gcard-del{
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 7px;
+  background: rgba(15, 26, 46, .5);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s ease, background .15s ease;
+}
+.gcard:hover .gcard-del,
+.gcard-del:focus-visible{ opacity: 1; }
+.gcard-del:hover{ background: #d64545; border-color: #d64545; }
 .mgf-empty{
   padding: 22px;
   border: 1px dashed #dbe4f0;

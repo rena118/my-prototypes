@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ClubShowcasePanel, GalleryDetail } from "./ClubShowcasePanel.jsx";
 import { momentNowTime, momentTimeText } from "./ManageMomentPage.jsx";
 import {
-  ArrowLeft, Camera, CaretDown, CaretRight, Check, Clock, Heart, ImageSquare,
-  MapPin, Medal, Paperclip, Plus, Star, Trophy, UploadSimple, Users, X,
+  ArrowLeft, Camera, CaretDown, CaretRight, Clock, Heart, ImageSquare,
+  MapPin, Medal, Paperclip, Plus, Star, Trash, Trophy, UploadSimple, Users, X,
 } from "@phosphor-icons/react";
 
 const gallery = {
@@ -380,6 +380,7 @@ export function PatchManageShowcase({ club, isArchived = false, onNotify }) {
   const [creators, setCreators] = useState(["全体成员"]);
   const [picker, setPicker] = useState(false);
   const [file, setFile] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const members = ["赵子易", "顾一然", "沈清越", "张子墨", "许嘉禾", "陈思语", "周天羽"];
   const captain = club?.leader || "赵子易";
   const isWork = tab === "works";
@@ -393,6 +394,12 @@ export function PatchManageShowcase({ club, isArchived = false, onNotify }) {
     onNotify?.(isWork ? "作品已发布，成员端「社团风采」立即可见。" : "荣誉已登记，成员端「社团风采」立即可见。");
   };
   const list = items[tab];
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    setItems((value) => ({ ...value, [tab]: value[tab].filter((item) => item.id !== deleteTarget.id) }));
+    onNotify?.(`已删除「${deleteTarget.title}」。`);
+    setDeleteTarget(null);
+  };
   return <div className="manage-tab-content mgf-content">
     <div className="mgf-hero">
       <div className="mgf-hero-text">
@@ -411,6 +418,7 @@ export function PatchManageShowcase({ club, isArchived = false, onNotify }) {
     </div>
     {list.length ? <div className="gallery-grid mgf-grid">{list.map((item) => (
       <div key={item.id} className={`gcard${!isWork ? " gcard-honor" : ""}`} role="button" tabIndex={0} onClick={() => setPreview(item)} onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && setPreview(item)}>
+        {!isArchived && <button type="button" className="gcard-del" title="删除" aria-label={`删除${item.title}`} onClick={(event) => { event.stopPropagation(); setDeleteTarget(item); }}><Trash size={13} /></button>}
         <span className="gcard-cover"><img src={item.cover} alt={item.title} loading="lazy" /></span>
         <span className="gcard-body">
           <span className="gcard-title">{item.title}</span>
@@ -425,6 +433,20 @@ export function PatchManageShowcase({ club, isArchived = false, onNotify }) {
         </span>
       </div>
     ))}</div> : <div className="mgf-empty">「{isWork ? "作品集锦" : "荣誉时刻"}」还没有内容，点右上角按钮上传第一份。</div>}
+    {deleteTarget && (
+      <div className="moment-layer" role="presentation" onClick={() => setDeleteTarget(null)}>
+        <section className="moment-confirm" role="dialog" aria-modal="true" aria-label="删除内容" onClick={(event) => event.stopPropagation()}>
+          <button type="button" className="moment-layer-close" onClick={() => setDeleteTarget(null)} aria-label="关闭">×</button>
+          <span className="moment-confirm-icon"><Trash size={22} /></span>
+          <h3>删除「{deleteTarget.title}」？</h3>
+          <p>删除后，该内容会同时从社团风采的「{isWork ? "作品集锦" : "荣誉时刻"}」移除，且无法恢复。</p>
+          <div className="moment-layer-actions">
+            <button type="button" className="secondary" onClick={() => setDeleteTarget(null)}>取消</button>
+            <button type="button" className="danger" onClick={confirmDelete}>确认删除</button>
+          </div>
+        </section>
+      </div>
+    )}
     {preview && <GalleryDetail
       club={club}
       tab={isWork ? "works" : "honors"}
