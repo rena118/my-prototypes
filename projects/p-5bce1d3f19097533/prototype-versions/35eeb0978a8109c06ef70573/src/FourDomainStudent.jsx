@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ClubShowcasePanel, GalleryDetail } from "./ClubShowcasePanel.jsx";
 import { momentNowTime, momentTimeText } from "./ManageMomentPage.jsx";
 import {
-  ArrowLeft, Camera, CaretDown, CaretRight, Check, Clock, Heart, ImageSquare,
+  ArrowLeft, Camera, CaretDown, CaretRight, Clock, Heart, ImageSquare,
   MapPin, Medal, Paperclip, Plus, Star, Trash, Trophy, UploadSimple, Users, X,
 } from "@phosphor-icons/react";
 
@@ -187,8 +187,8 @@ export function PatchClubDetailPage({ club, memberView, joined = false, initialV
   const isJoined = joined || memberView;
   return <div className="fd-detail">
     {CardComponent
-      ? <CardComponent club={club} joined={isJoined ? "joined" : ""} hideViewButton onApply={() => onApplyClub?.(club)} onCancel={onCancelJoin} />
-      : <section className="fd-club-hero"><img src={cover} alt={club.name} /><div className="fd-club-copy"><div><h2>{club.name}</h2><em>{club.category}</em></div><p><b>社团简介：</b>{club.short || "面向兴趣相同的同学，持续开展学生自主组织的社团活动。"}</p><p><b>招新说明：</b>有兴趣或愿意长期参加活动的同学均可申请。</p><div className="fd-club-facts"><span>社长 {club.captain || club.leader || "赵子安"}</span><span>☎ 138 0000 9218</span><span>成员 {club.members || 18} / {club.capacity || 30} 人</span><strong>剩余名额 {(club.capacity || 30) - (club.members || 18)}</strong></div></div><aside><span>距报名截止：3天 8小时24分</span><button type="button">{memberView ? "已加入社团" : "申请报名"}</button></aside></section>}
+      ? <CardComponent club={club} joined={isJoined ? "joined" : ""} hideViewButton hideCapacity onApply={() => onApplyClub?.(club)} onCancel={onCancelJoin} />
+      : <section className="fd-club-hero"><img src={cover} alt={club.name} /><div className="fd-club-copy"><div><h2>{club.name}</h2><em>{club.category}</em></div><p><b>社团简介：</b>{club.short || "面向兴趣相同的同学，持续开展学生自主组织的社团活动。"}</p><p><b>招新说明：</b>有兴趣或愿意长期参加活动的同学均可申请。</p><div className="fd-club-facts"><span>社长 {club.captain || club.leader || "赵子安"}</span><span>☎ 138 0000 9218</span><span>成员 {club.members || 18} 人</span><strong>剩余名额 {(club.capacity || 30) - (club.members || 18)} 人</strong></div></div><aside><span>距报名截止：3天 8小时24分</span><button type="button">{memberView ? "已加入社团" : "申请报名"}</button></aside></section>}
     <nav className="fd-detail-tabs">{tabs.map(([key, label]) => <button type="button" key={key} className={tab === key ? "active" : ""} onClick={() => setTab(key)}>{key === "gallery" && <Star size={13} />}{key === "moments" && <Camera size={13} />}{label}</button>)}</nav>
     {tab === "detail" && <div className="fd-detail-info">
       <section className="fd-detail-main">
@@ -380,9 +380,7 @@ export function PatchManageShowcase({ club, isArchived = false, onNotify }) {
   const [creators, setCreators] = useState(["全体成员"]);
   const [picker, setPicker] = useState(false);
   const [file, setFile] = useState(null);
-  const [selectMode, setSelectMode] = useState(false);
-  const [selected, setSelected] = useState([]);
-  const [batchConfirm, setBatchConfirm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const members = ["赵子易", "顾一然", "沈清越", "张子墨", "许嘉禾", "陈思语", "周天羽"];
   const captain = club?.leader || "赵子易";
   const isWork = tab === "works";
@@ -396,14 +394,11 @@ export function PatchManageShowcase({ club, isArchived = false, onNotify }) {
     onNotify?.(isWork ? "作品已发布，成员端「社团风采」立即可见。" : "荣誉已登记，成员端「社团风采」立即可见。");
   };
   const list = items[tab];
-  const toggleSelect = (id) => setSelected((value) => value.includes(id) ? value.filter((item) => item !== id) : [...value, id]);
-  const cancelSelect = () => { setSelectMode(false); setSelected([]); };
-  const switchTab = (next) => { setTab(next); cancelSelect(); };
-  const confirmBatchDelete = () => {
-    setItems((value) => ({ ...value, [tab]: value[tab].filter((item) => !selected.includes(item.id)) }));
-    onNotify?.(`已删除 ${selected.length} 项${isWork ? "作品" : "荣誉"}。`);
-    setBatchConfirm(false);
-    cancelSelect();
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    setItems((value) => ({ ...value, [tab]: value[tab].filter((item) => item.id !== deleteTarget.id) }));
+    onNotify?.(`已删除「${deleteTarget.title}」。`);
+    setDeleteTarget(null);
   };
   return <div className="manage-tab-content mgf-content">
     <div className="mgf-hero">
@@ -411,63 +406,43 @@ export function PatchManageShowcase({ club, isArchived = false, onNotify }) {
         <h3>作品与荣誉由社长统一上传</h3>
       </div>
       <div className="mgf-hero-actions">
-        {!selectMode ? (
-          <button type="button" className="mgf-batch-btn" disabled={isArchived || !list.length} onClick={() => { setSelectMode(true); setSelected([]); }}><Trash size={13} />批量删除</button>
-        ) : (
-          <button type="button" className="mgf-batch-btn" onClick={cancelSelect}><X size={13} />取消</button>
-        )}
         <button type="button" className="btn-clean-primary" disabled={isArchived} onClick={openUpload}>{isWork ? "＋ 上传作品" : "＋ 登记荣誉"}</button>
       </div>
     </div>
     <div className="mgf-subtabs-row">
       <div className="gallery-subtabs" role="tablist">
-        <button type="button" role="tab" aria-selected={isWork} className={`gallery-subtab${isWork ? " active" : ""}`} onClick={() => switchTab("works")}><Camera size={13} />作品集锦<em>{items.works.length}</em></button>
-        <button type="button" role="tab" aria-selected={!isWork} className={`gallery-subtab${!isWork ? " active" : ""}`} onClick={() => switchTab("honors")}><Medal size={13} />荣誉时刻<em>{items.honors.length}</em></button>
+        <button type="button" role="tab" aria-selected={isWork} className={`gallery-subtab${isWork ? " active" : ""}`} onClick={() => setTab("works")}><Camera size={13} />作品集锦<em>{items.works.length}</em></button>
+        <button type="button" role="tab" aria-selected={!isWork} className={`gallery-subtab${!isWork ? " active" : ""}`} onClick={() => setTab("honors")}><Medal size={13} />荣誉时刻<em>{items.honors.length}</em></button>
       </div>
       <span className="mgf-subtab-hint">{isWork ? "陈列社团的创作成果，支持图文与视频" : "记录社团获得的奖项与证书照片"}</span>
     </div>
-    {selectMode && (
-      <div className="mgf-batchbar">
-        <span className="mgf-batchbar-info">已选 <b>{selected.length}</b> 项</span>
-        <div className="mgf-batchbar-actions">
-          <button type="button" onClick={() => setSelected(list.map((item) => item.id))}>全选</button>
-          <button type="button" disabled={!selected.length} className="is-danger" onClick={() => setBatchConfirm(true)}>删除所选</button>
-        </div>
-      </div>
-    )}
-    {list.length ? <div className="gallery-grid mgf-grid">{list.map((item) => {
-      const picked = selected.includes(item.id);
-      return (
-        <div key={item.id} className={`gcard${!isWork ? " gcard-honor" : ""}${selectMode ? " is-selectable" : ""}${picked ? " is-selected" : ""}`} role="button" tabIndex={0} onClick={() => (selectMode ? toggleSelect(item.id) : setPreview(item))} onKeyDown={(event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
-          if (selectMode) toggleSelect(item.id); else setPreview(item);
-        }}>
-          {selectMode && <span className="gcard-check">{picked && <Check size={12} weight="bold" />}</span>}
-          <span className="gcard-cover"><img src={item.cover} alt={item.title} loading="lazy" /></span>
-          <span className="gcard-body">
-            <span className="gcard-title">{item.title}</span>
-            {isWork && item.creator && <span className="gcard-winner"><em>创作者</em>{item.creator}</span>}
-            {!isWork && item.time && <span className="gcard-winner is-time"><em>获奖时间</em>{item.time}</span>}
-            {item.desc && <span className={`gcard-desc${!isWork ? " is-single" : ""}`}>{item.desc}</span>}
-            <span className="gcard-foot">
-              <i className="gcard-avatar" style={{ background: "#2b9fc5" }}>{captain.charAt(0)}</i>
-              <b>{captain}</b>
-              <time>{momentTimeText(item.publishTime || item.date || item.time)}</time>
-            </span>
+    {list.length ? <div className="gallery-grid mgf-grid">{list.map((item) => (
+      <div key={item.id} className={`gcard${!isWork ? " gcard-honor" : ""}`} role="button" tabIndex={0} onClick={() => setPreview(item)} onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && setPreview(item)}>
+        {!isArchived && <button type="button" className="gcard-del" title="删除" aria-label={`删除${item.title}`} onClick={(event) => { event.stopPropagation(); setDeleteTarget(item); }}><Trash size={13} /></button>}
+        <span className="gcard-cover"><img src={item.cover} alt={item.title} loading="lazy" /></span>
+        <span className="gcard-body">
+          <span className="gcard-title">{item.title}</span>
+          {isWork && item.creator && <span className="gcard-winner"><em>创作者</em>{item.creator}</span>}
+          {!isWork && item.time && <span className="gcard-winner is-time"><em>获奖时间</em>{item.time}</span>}
+          {item.desc && <span className={`gcard-desc${!isWork ? " is-single" : ""}`}>{item.desc}</span>}
+          <span className="gcard-foot">
+            <i className="gcard-avatar" style={{ background: "#2b9fc5" }}>{captain.charAt(0)}</i>
+            <b>{captain}</b>
+            <time>{momentTimeText(item.publishTime || item.date || item.time)}</time>
           </span>
-        </div>
-      );
-    })}</div> : <div className="mgf-empty">「{isWork ? "作品集锦" : "荣誉时刻"}」还没有内容，点右上角按钮上传第一份。</div>}
-    {batchConfirm && (
-      <div className="moment-layer" role="presentation" onClick={() => setBatchConfirm(false)}>
-        <section className="moment-confirm" role="dialog" aria-modal="true" aria-label="批量删除" onClick={(event) => event.stopPropagation()}>
-          <button type="button" className="moment-layer-close" onClick={() => setBatchConfirm(false)} aria-label="关闭">×</button>
+        </span>
+      </div>
+    ))}</div> : <div className="mgf-empty">「{isWork ? "作品集锦" : "荣誉时刻"}」还没有内容，点右上角按钮上传第一份。</div>}
+    {deleteTarget && (
+      <div className="moment-layer" role="presentation" onClick={() => setDeleteTarget(null)}>
+        <section className="moment-confirm" role="dialog" aria-modal="true" aria-label="删除内容" onClick={(event) => event.stopPropagation()}>
+          <button type="button" className="moment-layer-close" onClick={() => setDeleteTarget(null)} aria-label="关闭">×</button>
           <span className="moment-confirm-icon"><Trash size={22} /></span>
-          <h3>删除选中的 {selected.length} 项？</h3>
-          <p>删除后，这些内容会同时从社团风采的「{isWork ? "作品集锦" : "荣誉时刻"}」移除，且无法恢复。</p>
+          <h3>删除「{deleteTarget.title}」？</h3>
+          <p>删除后，该内容会同时从社团风采的「{isWork ? "作品集锦" : "荣誉时刻"}」移除，且无法恢复。</p>
           <div className="moment-layer-actions">
-            <button type="button" className="secondary" onClick={() => setBatchConfirm(false)}>取消</button>
-            <button type="button" className="danger" onClick={confirmBatchDelete}>确认删除</button>
+            <button type="button" className="secondary" onClick={() => setDeleteTarget(null)}>取消</button>
+            <button type="button" className="danger" onClick={confirmDelete}>确认删除</button>
           </div>
         </section>
       </div>

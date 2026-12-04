@@ -387,7 +387,7 @@ export function DashboardHome({
 
                         <div className="club-meta-actions-line">
                           <div className="club-facts-text">
-                            <span>成员: {isFootball ? "16" : "12"} / {club.capacity} 人</span>
+                            <span>成员: {isFootball ? "16" : "12"} 人</span>
                           </div>
 
                           <div className="club-card-btns">
@@ -451,7 +451,7 @@ export function DashboardHome({
                       <div className="plaza-row-status">
                         <span className={`status-dot ${isOpen ? "open" : (club.state === "full" ? "full" : "closed")}`} />
                         <span className="status-label">{isOpen ? "可申请" : (club.state === "full" ? "已满额" : "已截止")}</span>
-                        <span className="capacity-label">{club.members}/{club.capacity}人</span>
+                        <span className="capacity-label">{club.members}人</span>
                       </div>
                     </div>
                     <div className="plaza-row-action">

@@ -1504,6 +1504,7 @@ function HomePage({ clubs: shownClubs, keyword, category, onlyJoinable, activeFi
             key={club.id}
             club={club}
             joined={myJoin[club.id]}
+            hideCapacity
             onShow={() => onShowClub(club)}
             onApply={() => onApplyClub(club)}
             onCancel={onCancelJoin}
@@ -1520,7 +1521,7 @@ function HomePage({ clubs: shownClubs, keyword, category, onlyJoinable, activeFi
   );
 }
 
-function ClubRow({ club, joined, hideViewButton = false, onShow, onApply, onCancel }) {
+function ClubRow({ club, joined, hideViewButton = false, hideCapacity = false, onShow, onApply, onCancel }) {
   const seats = Math.max(club.capacity - club.members, 0);
   const isFull = seats === 0;
   const isOpen = club.state === "open";
@@ -1543,7 +1544,7 @@ function ClubRow({ club, joined, hideViewButton = false, onShow, onApply, onCanc
               {club.contact}
             </span>
           )}
-          <span className="meta-item"><span className="meta-label">成员</span>{club.members} / {club.capacity} 人</span>
+          <span className="meta-item"><span className="meta-label">成员</span>{hideCapacity ? `${club.members} 人` : `${club.members} / ${club.capacity} 人`}</span>
           {seats > 0 ? (
             <span className="meta-item meta-seats">剩余名额 <strong>{seats}</strong> 人</span>
           ) : (
@@ -9862,6 +9863,7 @@ function ClubDetail({ club, joined, memberView = false, initialView = "detail", 
         club={club}
         joined={joined}
         hideViewButton
+        hideCapacity
         onApply={() => onApply(club)}
         onCancel={onCancelJoin}
       />
